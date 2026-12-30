@@ -144,3 +144,12 @@ Configured Drizzle Kit to use the application's PGlite data path. On Node 24, tw
 - Checked filtered discovery, malformed and unknown event IDs, a missing venue and direct entry to My tickets with demo mode off. Anonymous state access returned 401 and the browser presented sign-in.
 - Reusing the demo database exposed a strict Playwright locator matching `SAVE20` on two events. Both journeys passed again on a fresh disposable database. Scope the finance assertions to their event before reusing seeded instances.
 - Still open are hosted Supabase account and session checks, visitor-safe server-rendered discovery and measuring the full workspace response at production data volumes.
+
+## Feature reads and account screens
+
+- Retired `GET /api/state`. Session, events, event detail, tickets, venues, venue detail, attendees, finance and overview have separate NestJS reads and query keys. Socket.IO now sends cache topics. Only event detail and My tickets poll for expiring holds.
+- Checked browser network logs. Check-in fetched only session data over 16 seconds. Overview fetched session, overview and one organizer event list plus cover images. On a fresh demo database the six-event list was 1,004 bytes. A request for the other organization's venue returned 404.
+- Added `/login` and `/register` with responsive light and dark layouts. Checked desktop and narrow mobile screens down to 320 pixels. With demo mode disabled, opening My tickets returned 401 from the session API and redirected to sign-in with a return path.
+- Local browser checks with simulated Supabase responses covered password mismatch, email confirmation instructions, invalid login, returning to My tickets after login and the nonmember redirect. No hosted account was created or email sent.
+- Node 24 lint, typecheck and production builds passed in both projects. All seven PostgreSQL tests and both production Chromium journeys passed on disposable local databases. The demo purchase produced NPR 400 gross, NPR 100 costs, NPR 300 net and one scanned ticket.
+- Verify hosted registration, actual confirmation delivery, renewal and sign-out with authorized accounts. Measure large catalogs and attendee lists before deciding on pagination. The backend npm lockfile was absent at this checkpoint, so clean backend npm ci remains unverified.

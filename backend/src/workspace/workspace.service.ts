@@ -12,13 +12,14 @@ import {
   sql,
 } from "drizzle-orm";
 import { config } from "../config";
-import { one, organization, type DB } from "../database/database";
+import { one, requireOrganization, type DB } from "../database/database";
 import {
   covers,
   events,
   expenses,
   orders,
   organizations,
+  members,
   promotions,
   seats,
   venues,
@@ -43,121 +44,78 @@ export class WorkspaceService {
     return Buffer.from(cover.jpeg);
   }
 
-  private listings(org: number | null) {
-    const active = or(isNotNull(orders.paid), gt(orders.expires, sql`now()`));
-    const inventory = this.db
-      .select({
-        event: seats.event,
-        busy: sql<
-          string[] | null
-        >`json_agg(${seats.label}) filter (where ${active})`.as("busy"),
-        sold: count(seats.code).as("sold"),
-      })
-      .from(seats)
-      .leftJoin(orders, eq(orders.id, seats.booking))
-      .groupBy(seats.event)
-      .as("inventory");
+  async session(staff: string) {
+    const [membership] = await this.db
+      .select({ name: organizations.name })
+      .from(members)
+      .innerJoin(organizations, eq(organizations.id, members.org))
+      .where(eq(members.identity, staff));
+    return { org: membership?.name ?? null, demo: config.demo };
+  }
+
+  async listings(staff?: string) {
+    const org =
+      staff === undefined ? null : await requireOrganization(this.db, staff);
     return this.db
       .select({
         id: events.id,
         title: events.title,
         starts: events.starts,
         price: events.price,
-        general: events.general,
-        layout: events.layout,
         name: venues.name,
         city: venues.city,
         cover: sql<boolean>`${covers.event} is not null`,
-        mine: sql<boolean>`coalesce(${events.org}=${org},false)`,
-        busy: inventory.busy,
-        sold: sql<number>`coalesce(${inventory.sold},0)`.mapWith(Number),
+        capacity: sql<number>`jsonb_array_length(${events.layout})`,
+        sold: count(seats.code),
       })
       .from(events)
       .innerJoin(venues, eq(venues.id, events.venue))
       .leftJoin(covers, eq(covers.event, events.id))
-      .leftJoin(inventory, eq(inventory.event, events.id))
+      .leftJoin(seats, eq(seats.event, events.id))
+      .where(org === null ? undefined : eq(events.org, org))
+      .groupBy(events.id, venues.id, covers.event)
       .orderBy(events.starts);
   }
 
-  private async organizerState(org: number | null) {
-    if (org === null)
-      return {
-        org: null,
-        venues: [],
-        bookings: [],
-        expenses: [],
-        promotions: [],
-      };
-    const db = this.db;
-    const owned = eq(events.org, org);
-    const { name } = await one(
-      db
-        .select({ name: organizations.name })
-        .from(organizations)
-        .where(eq(organizations.id, org)),
-    );
-    const locations = await db
+  async event(buyer: string, id: number) {
+    checkId(id);
+    const [show] = await this.db
       .select({
-        id: venues.id,
+        id: events.id,
+        title: events.title,
+        starts: events.starts,
+        price: events.price,
         name: venues.name,
         city: venues.city,
-        layout: venues.layout,
-        version: venues.version,
+        general: events.general,
+        layout: events.layout,
       })
-      .from(venues)
-      .where(eq(venues.org, org))
-      .orderBy(venues.id);
-    const bookings = await db
-      .select({
-        event: events.id,
-        email: orders.email,
-        paid: orders.paid,
-        total: sql<number>`coalesce(${orders.total},0)`,
-        title: events.title,
-        label: seats.label,
-        scanned: seats.scanned,
-        id: orders.id,
-      })
-      .from(orders)
-      .innerJoin(events, eq(events.id, orders.event))
-      .innerJoin(seats, eq(seats.booking, orders.id))
-      .where(and(owned, isNotNull(orders.paid)))
-      .orderBy(desc(orders.paid));
-    const costs = await db
-      .select({
-        id: expenses.id,
-        event: events.id,
-        description: expenses.description,
-        amount: sql<number>`coalesce(${expenses.amount},0)`,
-      })
-      .from(expenses)
-      .innerJoin(events, eq(events.id, expenses.event))
-      .where(owned);
-    const discounts = await db
-      .select({
-        event: events.id,
-        code: promotions.code,
-        discount: promotions.discount,
-      })
-      .from(promotions)
-      .innerJoin(events, eq(events.id, promotions.event))
-      .where(owned);
-    return {
-      org: name,
-      venues: locations,
-      bookings,
-      expenses: costs,
-      promotions: discounts,
-    };
+      .from(events)
+      .innerJoin(venues, eq(venues.id, events.venue))
+      .where(eq(events.id, id));
+    if (!show) throw new NotFoundException("Event not found");
+    const [busy, holds] = await Promise.all([
+      this.db
+        .select({ label: seats.label })
+        .from(seats)
+        .innerJoin(orders, eq(orders.id, seats.booking))
+        .where(
+          and(
+            eq(seats.event, id),
+            or(isNotNull(orders.paid), gt(orders.expires, sql`now()`)),
+          ),
+        ),
+      this.holds(buyer, id),
+    ]);
+    return { ...show, busy: busy.map((s) => s.label), hold: holds[0] ?? null };
   }
 
-  async state(staff: string, buyer: string) {
-    const org = await organization(this.db, staff);
-    const owned = eq(orders.buyer, buyer);
-    const holds = await this.db
+  private holds(buyer: string, event?: number) {
+    return this.db
       .select({
         id: orders.id,
-        event: orders.event,
+        event: events.id,
+        title: events.title,
         expires: orders.expires,
         total: orders.total,
         labels: sql<
@@ -165,28 +123,160 @@ export class WorkspaceService {
         >`array_agg(${seats.label} order by ${seats.label})`,
       })
       .from(orders)
+      .innerJoin(events, eq(events.id, orders.event))
       .innerJoin(seats, eq(seats.booking, orders.id))
-      .where(and(owned, isNull(orders.paid), gt(orders.expires, sql`now()`)))
-      .groupBy(orders.id)
+      .where(
+        and(
+          eq(orders.buyer, buyer),
+          isNull(orders.paid),
+          gt(orders.expires, sql`now()`),
+          event === undefined ? undefined : eq(orders.event, event),
+        ),
+      )
+      .groupBy(orders.id, events.id)
       .orderBy(orders.expires);
-    const tickets = await this.db
+  }
+
+  async tickets(buyer: string) {
+    const [tickets, holds] = await Promise.all([
+      this.db
+        .select({
+          code: seats.code,
+          label: seats.label,
+          scanned: seats.scanned,
+          title: events.title,
+          starts: events.starts,
+          name: venues.name,
+        })
+        .from(orders)
+        .innerJoin(seats, eq(seats.booking, orders.id))
+        .innerJoin(events, eq(events.id, orders.event))
+        .innerJoin(venues, eq(venues.id, events.venue))
+        .where(and(eq(orders.buyer, buyer), isNotNull(orders.paid)))
+        .orderBy(events.starts, seats.label),
+      this.holds(buyer),
+    ]);
+    return { tickets, holds };
+  }
+
+  async venues(staff: string) {
+    const org = await requireOrganization(this.db, staff);
+    return this.db
       .select({
-        code: seats.code,
+        id: venues.id,
+        name: venues.name,
+        city: venues.city,
+        version: venues.version,
+        capacity: sql<number>`jsonb_array_length(${venues.layout})`,
+      })
+      .from(venues)
+      .where(eq(venues.org, org))
+      .orderBy(venues.id);
+  }
+
+  async venue(staff: string, id: number) {
+    checkId(id);
+    const org = await requireOrganization(this.db, staff);
+    const [venue] = await this.db
+      .select({
+        id: venues.id,
+        name: venues.name,
+        city: venues.city,
+        version: venues.version,
+        layout: venues.layout,
+      })
+      .from(venues)
+      .where(and(eq(venues.org, org), eq(venues.id, id)));
+    if (!venue) throw new NotFoundException("Venue not found");
+    return venue;
+  }
+
+  async attendees(staff: string) {
+    const org = await requireOrganization(this.db, staff);
+    return this.db
+      .select({
+        id: orders.id,
+        email: orders.email,
+        title: events.title,
         label: seats.label,
-        event: seats.event,
         scanned: seats.scanned,
       })
-      .from(seats)
-      .innerJoin(orders, eq(orders.id, seats.booking))
-      .where(and(owned, isNotNull(orders.paid)));
-    const organizer = await this.organizerState(org);
+      .from(orders)
+      .innerJoin(events, eq(events.id, orders.event))
+      .innerJoin(seats, eq(seats.booking, orders.id))
+      .where(and(eq(events.org, org), isNotNull(orders.paid)))
+      .orderBy(desc(orders.paid));
+  }
+
+  async overview(staff: string) {
+    const org = await requireOrganization(this.db, staff);
+    // Sum orders separately so a group purchase is counted once.
+    const [revenue, inventory] = await Promise.all([
+      one(
+        this.db
+          .select({
+            sales: sql<number>`coalesce(sum(${orders.total}),0)`.mapWith(
+              Number,
+            ),
+          })
+          .from(orders)
+          .innerJoin(events, eq(events.id, orders.event))
+          .where(and(eq(events.org, org), isNotNull(orders.paid))),
+      ),
+      one(
+        this.db
+          .select({ sold: count(seats.code), scanned: count(seats.scanned) })
+          .from(seats)
+          .innerJoin(events, eq(events.id, seats.event))
+          .where(eq(events.org, org)),
+      ),
+    ]);
+    return { ...revenue, ...inventory };
+  }
+
+  async finance(staff: string) {
+    const org = await requireOrganization(this.db, staff);
+    const owned = eq(events.org, org);
+    const [paid, costs, discounts] = await Promise.all([
+      this.db
+        .select({
+          event: events.id,
+          orders: count(orders.id),
+          sales: sql<number>`coalesce(sum(${orders.total}),0)`.mapWith(Number),
+        })
+        .from(orders)
+        .innerJoin(events, eq(events.id, orders.event))
+        .where(and(owned, isNotNull(orders.paid)))
+        .groupBy(events.id),
+      this.db
+        .select({
+          id: expenses.id,
+          event: events.id,
+          description: expenses.description,
+          amount: sql<number>`coalesce(${expenses.amount},0)`,
+        })
+        .from(expenses)
+        .innerJoin(events, eq(events.id, expenses.event))
+        .where(owned),
+      this.db
+        .select({
+          event: events.id,
+          code: promotions.code,
+          discount: promotions.discount,
+        })
+        .from(promotions)
+        .innerJoin(events, eq(events.id, promotions.event))
+        .where(owned),
+    ]);
     return {
-      ...organizer,
-      events: await this.listings(org),
-      tickets,
-      holds,
-      demo: config.demo,
-      finance: summarizeFinance(organizer.bookings, organizer.expenses),
+      ...summarizeFinance(paid, costs),
+      expenses: costs,
+      promotions: discounts,
     };
   }
+}
+
+function checkId(id: number) {
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647)
+    throw new NotFoundException();
 }

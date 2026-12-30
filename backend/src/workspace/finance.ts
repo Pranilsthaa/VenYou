@@ -1,4 +1,4 @@
-export type PaidSeat = { id: string; event: number; total: number };
+type EventSales = { event: number; orders: number; sales: number };
 export type ExpenseEntry = { event: number; amount: number };
 
 function emptyTotals() {
@@ -6,7 +6,7 @@ function emptyTotals() {
 }
 
 export function summarizeFinance(
-  bookings: PaidSeat[],
+  sales: EventSales[],
   expenses: ExpenseEntry[],
 ) {
   const events = new Map<number, ReturnType<typeof emptyTotals>>();
@@ -16,14 +16,10 @@ export function summarizeFinance(
     return totals;
   }
 
-  // Attendee rows repeat the order total for every seat in a group.
-  const counted = new Set<string>();
-  for (const booking of bookings) {
-    if (counted.has(booking.id)) continue;
-    counted.add(booking.id);
-    const totals = forEvent(booking.event);
-    totals.orders++;
-    totals.sales += booking.total;
+  for (const entry of sales) {
+    const totals = forEvent(entry.event);
+    totals.orders = entry.orders;
+    totals.sales = entry.sales;
   }
   for (const expense of expenses)
     forEvent(expense.event).costs += expense.amount;

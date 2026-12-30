@@ -29,20 +29,23 @@ For checkout, follow `front/features/booking/Checkout.tsx` through `reserveSeats
 
 The [Axios instance](front/shared/api/apiInstance.ts) sends requests through the same-origin `/api` proxy with a 15-second timeout. It reads the current Supabase token on each request. The browser supplies the local demo cookie automatically. HTTP errors carry a status so the UI can distinguish an expired session from a failed connection.
 
-The [workspace provider](front/app/(workspace)/WorkspaceProvider.tsx) creates one in-memory TanStack Query client per mounted workspace. [useLiveState](front/shared/useLiveState.ts) subscribes to one `GET /api/state` query. Socket.IO refresh and reconnect events invalidate it, with a 15-second foreground polling fallback. A failed read can retry once for a network error or server failure. A 401 replaces the snapshot with the signed-out state. Changing accounts resets the query.
+The [workspace provider](front/app/(workspace)/WorkspaceProvider.tsx) owns one in-memory TanStack Query client. A small `GET /api/session` request establishes the demo buyer cookie and supplies the organization name when the viewer is a member. Individual screens call their feature hooks. The cache key includes the resource and URL so organizer listings and discovery stay separate. A 401 navigates to sign-in with the original path and query. Signing out or switching accounts leaves the current workspace and its cache.
 
-Use [useWorkspaceMutation](front/shared/Workspace.tsx) for feature writes. It refreshes the snapshot even on a conflict or lost response because the server may already have changed inventory. Writes run once and are never queued for replay on reconnect. Keep form feedback and navigation in the feature.
+[Query policies](front/shared/queries.tsx) allow one retry after network and server errors. Only checkout and My tickets poll every 15 seconds while visible because seat holds can expire without a write. Other reads stay fresh for 30 seconds unless invalidated. [Socket.IO](front/shared/useLiveState.ts) receives cache topics and refreshes active queries after reconnect. For example, a seat hold invalidates event details and buyer tickets. Saving a promotion invalidates finance. Notifications contain no records or identifiers.
+
+Use `useWorkspaceMutation` for feature writes. It refreshes affected reads even after a conflict or lost response. Writes run once and never queue for replay on reconnect. Keep form feedback and navigation in the feature.
 
 ## Frontend routes
 
-The URL selects the page. Each route has a server `page.tsx` under `front/app/(workspace)`. Parenthesized route groups organize directories without adding URL segments. TypeScript checks links using Next.js typed routes.
+The URL selects the page. Workspace pages live in `front/app/(workspace)`. The separate `front/app/(auth)` layout serves password forms without fetching workspace data. Parenthesized route groups organize directories without adding URL segments. TypeScript checks links using Next.js typed routes.
 
 | Group | URLs |
 |---|---|
+| Authentication | `/login`, `/register` |
 | Organizer | `/`, `/events`, `/events/new`, `/venues`, `/venues/new`, `/venues/[id]/edit`, `/finance`, `/attendees`, `/check-in` |
 | Box office | `/discover`, `/discover/[id]`, `/tickets` |
 
-Next.js prerenders ten route shells and renders the two ID routes on demand. The browser loads the private snapshot after hydration. The organizer layout redirects nonmembers to discovery. NestJS enforces access on every protected request. The server rejects malformed IDs. The browser checks valid IDs against the authorized snapshot, so a missing record can render the not-found screen after HTTP 200. Overview, Events and Discover keep the event search in the `q` query parameter.
+Next.js prerenders ten workspace shells and renders the two ID routes and both authentication pages on demand. The browser loads private data after hydration. NestJS enforces authorization on every protected request. The organizer layout sends nonmembers to discovery. Malformed IDs are rejected on the server. Unknown records return API 404 and display the route’s missing-page UI. The initial page response can still be HTTP 200. Overview, Events and Discover keep the event search in the `q` query parameter.
 
 For public discovery, add a visitor-safe catalog endpoint in NestJS before server-rendering listings and event metadata. Keep private bookings, finance and live seat changes out of shared caches.
 
@@ -67,12 +70,20 @@ The event snapshot and seat rows are created together. A version predicate preve
 
 ## HTTP contract
 
-All routes below use /api. POST bodies are JSON. The local API sets a buyer cookie. In hosted mode send a Supabase bearer token. The API derives staff membership from the identity. State responses are private and uncached. Payment, release and scan actions return HTTP 200. Creation requests return 201. Missing covers return 404. Conflicts return 409. Socket.IO on /api/live emits refresh after successful mutations and carries no ticket data.
+All routes below use /api. POST bodies are JSON. The local API sets a buyer cookie. In hosted mode send a Supabase bearer token. The API derives staff membership from the identity. Protected responses use `Cache-Control: private, no-store`. Payment, release and scan actions return HTTP 200. Creation requests return 201. Missing covers return 404. Conflicts return 409. Socket.IO on /api/live emits refresh after successful mutations and carries no ticket data.
 
 | Method and path | Input or output |
 |---|---|
 | GET health | Database readiness |
-| GET state | Published events and busy labels, own active holds and tickets, member venues, attendee records, expenses, promotions and finance totals |
+| GET session | Organization name or null, plus demo flag |
+| GET events | Published summaries including capacity and sold count. `?mine=1` requires membership and limits results to that organization |
+| GET events/:id | One layout, unavailable labels and the buyer’s first active hold for the event |
+| GET tickets | The buyer’s tickets with event details and resumable holds |
+| GET venues | Member organization’s venue summaries |
+| GET venues/:id | One member venue with version and full layout |
+| GET attendees | Paid seat and check-in records for the member organization |
+| GET overview | Organization sales, sold seat count and check-in count |
+| GET finance | Organization totals, per-event totals, expenses and promotions |
 | GET cover/:id | JPEG for one event |
 | POST venue | name, city, layout of x, y, label objects. Supply id and version for updates |
 | POST publish | title, venue, starts as UTC ISO timestamp, price, optional general and JPEG base64 cover. Returns the event ID |
@@ -83,7 +94,7 @@ All routes below use /api. POST bodies are JSON. The local API sets a buyer cook
 | POST expense | event, description, amount |
 | POST promo | event, code, discount percentage |
 
-The state response includes `finance` with `orders`, `sales`, `costs`, `net` and a sparse `byEvent` map keyed by event ID. Missing entries represent zero activity. Amounts are integer paisa. The server counts each paid order once across its attendee rows.
+The finance response includes `orders`, `sales`, `costs`, `net` and a sparse `byEvent` map keyed by event ID. Missing entries represent zero activity. Amounts are integer paisa. PostgreSQL groups paid orders by event before the service combines them with expenses.
 
 ## Design
 

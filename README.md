@@ -44,7 +44,7 @@ Next.js uses Turbopack for development and production builds. It serves port 300
 
 Each workspace screen has a [direct URL](architecture.md#frontend-routes). Open `/discover` to browse events or use `/discover?q=Afterglow` for a filtered view. Visit `/tickets` to resume a hold before it expires. Use the same browser profile or signed-in account.
 
-The Next.js shell loads private workspace data in the browser. [Client data flow](architecture.md#client-data-flow) describes the shared Axios client, feature APIs and TanStack Query refresh policy.
+The Next.js shell loads session details first. Each screen requests its own data through the [feature endpoints](architecture.md#http-contract). [Client data flow](architecture.md#client-data-flow) describes the shared Axios client, feature APIs and TanStack Query refresh policy.
 
 ## Drizzle workflow
 
@@ -80,4 +80,10 @@ If system Chromium is unavailable, run npx playwright install chromium from fron
 
 ## Authentication and configuration
 
-VENUE_DEMO enables the explicit local override. For the unfinished hosted flow leave demo mode off and configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in both backend/.env and front/.env.local before building. Run npm run dev separately in each folder for this mode. The client uses the Supabase SSR browser client for password sign-in. Nest verifies Supabase claims and resolves members.identity to the organization. No local password database exists. Hosted sessions, provisioning and object storage still require work. Do not deploy this build to public users.
+Set `VENUE_DEMO=0` for hosted authentication. Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in both `backend/.env` and `front/.env.local` before building. Start the two projects separately with `npm run dev`.
+
+- Open [Sign in](http://127.0.0.1:3000/login) or [Create account](http://127.0.0.1:3000/register). The browser sends passwords directly to Supabase. The local demo bypasses authentication.
+- Enable email sign-up and add `http://127.0.0.1:3000/login` and the matching deployed URL to [Supabase’s redirect allow list](https://supabase.com/docs/guides/auth/redirect-urls). When confirmation is required, open the email link in the original browser. Otherwise registration continues with the new session.
+- New accounts have buyer access. NestJS verifies Supabase claims and looks up `members.identity` by Supabase user ID for organizer access. Registration grants no staff role.
+
+Hosted sessions, organization provisioning and object storage still need verification. Do not deploy this build to public users.

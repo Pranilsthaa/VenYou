@@ -1,10 +1,10 @@
 "use client";
-import { useWorkspaceMutation } from "@/shared/Workspace";
+import { useWorkspaceMutation } from "@/shared/queries";
 import { decode } from "@/shared/media";
 import { useState } from "react";
 import { scanTicket } from "./api";
 export function CheckIn() {
-  const scan = useWorkspaceMutation(scanTicket);
+  const scan = useWorkspaceMutation("admission", scanTicket);
   const [decoding, setDecoding] = useState(false);
   const [error, warn] = useState("");
   return (

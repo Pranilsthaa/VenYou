@@ -1,24 +1,23 @@
 "use client";
 import dynamic from "next/dynamic";
-import { notFound, useRouter } from "next/navigation";
-import { useWorkspace, useWorkspaceMutation } from "@/shared/Workspace";
-import { saveVenue } from "./api";
+import { useRouter } from "next/navigation";
+import { QueryStatus, useWorkspaceMutation } from "@/shared/queries";
+import { saveVenue, useVenue } from "./api";
 const Designer = dynamic(() => import("./Designer"), {
   ssr: false,
   loading: () => <p>Loading venue editor…</p>,
 });
 export function VenueEditor({ id }: { id?: number }) {
-  const data = useWorkspace();
-  const save = useWorkspaceMutation(saveVenue);
+  const query = useVenue(id);
+  const save = useWorkspaceMutation("venues", saveVenue);
   const router = useRouter();
-  const venue = data.venues.find((venue) => venue.id === id);
-  if (id !== undefined && !venue) notFound();
+  if (id !== undefined && !query.data) return <QueryStatus query={query} />;
   return (
     <>
       {save.error && <p role="alert">{save.error.message}</p>}
       <Designer
         key={id ?? "new"}
-        venue={venue}
+        venue={query.data}
         pending={save.isPending}
         save={(input) =>
           save.mutate(input, { onSuccess: () => router.replace("/venues") })

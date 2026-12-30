@@ -1,7 +1,9 @@
 "use client";
 import { redirect } from "next/navigation";
-import { useWorkspace } from "@/shared/Workspace";
+import { useSession } from "@/features/auth/useSession";
+
 export default function OrganizerLayout({ children }: LayoutProps<"/">) {
-  if (!useWorkspace().org) redirect("/discover");
+  const session = useSession();
+  if (!session.data?.org) redirect("/discover");
   return children;
 }

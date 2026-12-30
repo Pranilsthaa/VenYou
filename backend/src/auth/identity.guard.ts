@@ -26,6 +26,9 @@ export class IdentityGuard implements CanActivate {
   async canActivate(ctx: ExecutionContext) {
     if (this.reflector.get(Public, ctx.getHandler()) !== undefined) return true;
     const http = ctx.switchToHttp();
+    http
+      .getResponse<Response>()
+      .setHeader("Cache-Control", "private, no-store");
     const req = http.getRequest<AuthenticatedRequest>();
     req.actor = await this.identify(req, http.getResponse());
     return true;

@@ -1,7 +1,7 @@
-import { Injectable, ForbiddenException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { and, eq, isNull, sql } from "drizzle-orm";
-import { type DB, one, organization } from "../database/database";
+import { type DB, one, requireOrganization } from "../database/database";
 import { events, expenses, promotions, seats } from "../database/schema";
 import { saveVenue, publish } from "./events.queries";
 import type {
@@ -15,17 +15,12 @@ import type {
 @Injectable()
 export class OrganizerService {
   constructor(@InjectDrizzle() private readonly db: DB) {}
-  private async membership(staff: string) {
-    const org = await organization(this.db, staff);
-    if (org === null) throw new ForbiddenException();
-    return org;
-  }
 
   async venue(staff: string, input: Venue) {
-    return saveVenue(this.db, await this.membership(staff), input);
+    return saveVenue(this.db, await requireOrganization(this.db, staff), input);
   }
   async publish(staff: string, input: Publication) {
-    return publish(this.db, await this.membership(staff), input);
+    return publish(this.db, await requireOrganization(this.db, staff), input);
   }
 
   private async withEvent<T>(
@@ -33,7 +28,7 @@ export class OrganizerService {
     event: number,
     write: (tx: Pick<DB, "insert">) => Promise<T>,
   ) {
-    const org = await this.membership(staff);
+    const org = await requireOrganization(this.db, staff);
     return this.db.transaction(async (tx) => {
       await one(
         tx
@@ -64,7 +59,7 @@ export class OrganizerService {
   }
 
   async scan(staff: string, { code }: Scan) {
-    const org = await this.membership(staff);
+    const org = await requireOrganization(this.db, staff);
     return one(
       this.db
         .update(seats)

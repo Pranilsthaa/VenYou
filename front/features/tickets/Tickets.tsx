@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useWorkspace } from "@/shared/Workspace";
+import { QueryStatus } from "@/shared/queries";
 import { useEffect, useRef } from "react";
 import { date } from "@/shared/format";
-import type { Show, TicketData } from "@/shared/models";
-function Pass({ ticket, show }: { ticket: TicketData; show: Show }) {
+import { useTickets } from "./api";
+import type { TicketData } from "@/shared/models";
+function Pass({ ticket }: { ticket: TicketData }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -16,10 +17,10 @@ function Pass({ ticket, show }: { ticket: TicketData; show: Show }) {
   return (
     <section>
       <canvas ref={ref} />
-      <h2>{show.title}</h2>
-      {date(show.starts)}
+      <h2>{ticket.title}</h2>
+      {date(ticket.starts)}
       <p>
-        {show.name} · Seat {ticket.label} ·{" "}
+        {ticket.name} · Seat {ticket.label} ·{" "}
         {ticket.scanned ? "Checked in" : "Valid"}
       </p>
       <code>{ticket.code}</code>
@@ -34,23 +35,21 @@ function Pass({ ticket, show }: { ticket: TicketData; show: Show }) {
 }
 
 export function Tickets() {
-  const { events, tickets, holds } = useWorkspace();
-  const shows = new Map(events.map((e) => [e.id, e]));
+  const query = useTickets();
+  if (!query.data) return <QueryStatus query={query} />;
+  const { tickets, holds } = query.data;
   return (
     <>
       {holds.map((hold) => (
         <section key={hold.id} className="row">
-          <b>{shows.get(hold.event)?.title}</b>
+          <b>{hold.title}</b>
           <span>Held until {date(hold.expires)}</span>
           <i />
           <Link href={`/discover/${hold.event}`}>Resume checkout</Link>
         </section>
       ))}
       {tickets.length ? (
-        tickets.map((ticket) => {
-          const show = shows.get(ticket.event);
-          return show && <Pass key={ticket.code} ticket={ticket} show={show} />;
-        })
+        tickets.map((ticket) => <Pass key={ticket.code} ticket={ticket} />)
       ) : (
         <p>Your purchased tickets will appear here.</p>
       )}

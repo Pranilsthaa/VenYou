@@ -1,12 +1,17 @@
 "use client";
 import { money } from "@/shared/format";
-import { useWorkspace, useWorkspaceMutation } from "@/shared/Workspace";
-import { saveEntry } from "./api";
+import { QueryStatus, useWorkspaceMutation } from "@/shared/queries";
+import { useEvents } from "@/features/events/api";
+import { useFinance, saveEntry } from "./api";
 export function Finance() {
-  const data = useWorkspace();
-  const entry = useWorkspaceMutation(saveEntry);
-  const mine = data.events.filter((e) => e.mine);
-  const { sales, costs, orders, net, byEvent } = data.finance;
+  const report = useFinance();
+  const events = useEvents(true);
+  const entry = useWorkspaceMutation("finance", saveEntry);
+  if (!report.data) return <QueryStatus query={report} />;
+  if (!events.data) return <QueryStatus query={events} />;
+  const mine = events.data;
+  const data = report.data;
+  const { sales, costs, orders, net, byEvent } = data;
   return (
     <>
       <section>
@@ -21,9 +26,9 @@ export function Finance() {
                 <b>{e.title}</b>
                 <i />
                 {money(byEvent[e.id]?.net ?? 0)} net ·{" "}
-                {Math.round((e.sold / e.layout.length) * 100)}% sold
+                {Math.round((e.sold / e.capacity) * 100)}% sold
               </div>
-              <progress max={e.layout.length} value={e.sold} />
+              <progress max={e.capacity} value={e.sold} />
               {data.expenses
                 .filter((x) => x.event === e.id)
                 .map((x) => (

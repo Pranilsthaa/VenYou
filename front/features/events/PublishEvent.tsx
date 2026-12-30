@@ -1,8 +1,9 @@
 "use client";
 import { cover } from "@/shared/media";
 import { useRouter } from "next/navigation";
-import { useWorkspace, useWorkspaceMutation } from "@/shared/Workspace";
+import { QueryStatus, useWorkspaceMutation } from "@/shared/queries";
 import Link from "next/link";
+import { useVenues } from "@/features/venues/api";
 import { publishEvent } from "./api";
 
 async function publish(form: FormData) {
@@ -21,9 +22,11 @@ async function publish(form: FormData) {
 }
 
 export function PublishEvent() {
-  const { venues } = useWorkspace();
-  const publication = useWorkspaceMutation(publish);
+  const query = useVenues();
+  const publication = useWorkspaceMutation("events", publish);
   const router = useRouter();
+  if (!query.data) return <QueryStatus query={query} />;
+  const venues = query.data;
   if (!venues.length)
     return (
       <p>

@@ -1,0 +1,237 @@
+.page {
+  --action: #5743d7;
+  --danger: #b1283f;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: 100svh;
+  max-width: none;
+  padding: 20px;
+  background: var(--surface);
+  color: var(--text);
+}
+.left {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  padding: clamp(16px, 3vw, 52px);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 23px;
+  letter-spacing: -0.05em;
+  font-weight: 700;
+}
+.panel {
+  width: min(100%, 400px);
+  align-self: center;
+  justify-self: center;
+  padding: 48px 0 76px;
+}
+.panel h1 {
+  font-size: clamp(30px, 3vw, 40px);
+  line-height: 1.15;
+  letter-spacing: -0.05em;
+  font-weight: 670;
+}
+.panel p {
+  display: block;
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.panel form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  margin: 34px 0 24px;
+}
+.panel form + p {
+  text-align: center;
+  font-size: 14px;
+}
+.panel label {
+  display: block;
+  font-size: 14px;
+  font-weight: 570;
+  margin-bottom: 9px;
+}
+.panel :global(.auth-field) {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 3px #11102c08;
+  padding: 0 4px 0 15px;
+  border-radius: 10px;
+  color: var(--sub);
+}
+.panel :global(.auth-field):focus-within {
+  border-color: var(--action);
+  box-shadow: 0 0 0 3px var(--soft);
+}
+.panel input {
+  font-size: 16px;
+  border: 0;
+  outline: none;
+  padding: 0 12px;
+  height: 50px;
+  color: var(--text);
+  background: transparent;
+  flex: 1;
+}
+.panel input::placeholder {
+  color: var(--sub);
+  font-size: 14px;
+}
+.panel button[type="button"] {
+  border: none;
+  padding: 0;
+  width: 42px;
+  height: 42px;
+}
+.panel button[type="submit"] {
+  margin-top: 6px;
+  background: var(--action);
+  color: var(--surface);
+  border-radius: 10px;
+  min-height: 50px;
+  font-size: 15px;
+  font-weight: 600;
+  gap: 12px;
+}
+.panel button[type="submit"]:hover:not(:disabled) {
+  filter: brightness(0.92);
+  background: var(--action);
+  color: var(--surface);
+}
+.panel a {
+  color: var(--action);
+  border: 0;
+  padding: 0;
+  font-weight: 620;
+  background: none;
+}
+.panel > a {
+  margin-top: 22px;
+}
+.panel a:hover {
+  text-decoration: underline;
+}
+.panel :is(a, button):focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 3px;
+}
+.panel [role="alert"] {
+  color: var(--danger);
+  margin: 0;
+  font-size: 14px;
+}
+.panel > svg {
+  color: var(--action);
+  margin-bottom: 22px;
+}
+.poster {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #21174e url("/annapurna.svg") 50% 50% / cover;
+}
+.stub {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: clamp(24px, 4vh, 48px) 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 2px dashed #ffffff55;
+  color: white;
+}
+.stub::before,
+.stub::after {
+  content: "";
+  position: absolute;
+  top: -15px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.stub::before {
+  left: -14px;
+}
+.stub::after {
+  right: -14px;
+}
+.stub span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 540;
+}
+.barcode {
+  height: 36px;
+  width: 26%;
+  background: repeating-linear-gradient(
+    90deg,
+    white 0 2px,
+    transparent 2px 5px,
+    white 5px 9px,
+    transparent 9px 11px,
+    white 11px 12px,
+    transparent 12px 16px,
+    white 16px 19px,
+    transparent 19px 21px,
+    white 21px 22px,
+    transparent 22px 24px,
+    white 24px 26px,
+    transparent 26px 30px
+  );
+}
+@media (max-width: 800px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+    grid-template-rows: auto 1fr;
+  }
+  .poster {
+    grid-row: 1;
+    height: clamp(110px, 21svh, 210px);
+    border-radius: 0;
+    background-position: 50% 48%;
+  }
+  .stub {
+    display: none;
+  }
+  .left {
+    padding: 24px max(24px, calc((100% - 400px) / 2));
+  }
+  .panel {
+    padding: 32px 0 14px;
+  }
+  .panel form {
+    gap: 16px;
+    margin: 26px 0 20px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .brand img {
+    width: 30px;
+    height: 30px;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .page {
+    color-scheme: dark;
+    --surface: #141419;
+    --text: #faf9ff;
+    --sub: #abaaba;
+    --line: #43434e;
+    --action: #b2a6ff;
+    --soft: #342e52;
+    --danger: #ff93a3;
+  }
+}

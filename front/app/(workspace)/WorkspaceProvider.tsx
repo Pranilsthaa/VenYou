@@ -1,18 +1,43 @@
 "use client";
 import {
+  MutationCache,
+  QueryCache,
   QueryClient,
   QueryClientProvider,
-  useQueryClient,
 } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { SignIn } from "@/features/auth/SignIn";
+import { useSession } from "@/features/auth/useSession";
+import { ApiError } from "@/shared/api/errors";
 import { browserAuth } from "@/shared/api/session";
-import { Shell } from "./Shell";
+import { QueryStatus } from "@/shared/queries";
 import { useLiveState } from "@/shared/useLiveState";
-import { WorkspaceContext, workspaceKey } from "@/shared/Workspace";
+import { Shell } from "./Shell";
+
+function login() {
+  const next = window.location.pathname + window.location.search;
+  window.location.replace("/login?next=" + encodeURIComponent(next));
+}
+
+function createClient() {
+  function handleError(error: Error) {
+    if (error instanceof ApiError && error.status === 401) login();
+  }
+  return new QueryClient({
+    queryCache: new QueryCache({ onError: handleError }),
+    mutationCache: new MutationCache({ onError: handleError }),
+    defaultOptions: {
+      queries: {
+        retry: (count, error) =>
+          count < 1 &&
+          error instanceof ApiError &&
+          (!error.status || error.status >= 500),
+      },
+    },
+  });
+}
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
-  const [client] = useState(() => new QueryClient());
+  const [client] = useState(createClient);
   return (
     <QueryClientProvider client={client}>
       <Workspace>{children}</Workspace>
@@ -21,69 +46,50 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 }
 
 function Workspace({ children }: { children: ReactNode }) {
-  const client = useQueryClient();
-  const { data, error, refetch, isFetching, isPaused } = useLiveState();
+  const session = useSession();
+  if (!session.data)
+    return (
+      <main>
+        <QueryStatus query={session} />
+      </main>
+    );
+  return <ConnectedWorkspace {...session.data}>{children}</ConnectedWorkspace>;
+}
 
+function ConnectedWorkspace({
+  children,
+  org,
+  demo,
+}: {
+  children: ReactNode;
+  org: string | null;
+  demo: boolean;
+}) {
+  useLiveState();
   useEffect(() => {
+    if (demo) return;
     let disposed = false;
     let unsubscribe: (() => void) | undefined;
-    void browserAuth()
-      .then((auth) => {
-        if (!auth || disposed) return;
-        let identity: string | undefined;
-        const { data } = auth.onAuthStateChange((event, session) => {
-          const next = session?.user.id;
-          if (
-            event !== "INITIAL_SESSION" &&
-            (event === "SIGNED_OUT" || identity !== next)
-          ) {
-            void client.resetQueries({ queryKey: workspaceKey });
-          }
-          identity = next;
-        });
-        unsubscribe = () => data.subscription.unsubscribe();
-      })
-      .catch(() => {
-        // The same client is required for /state. The query exposes initialization errors.
+    void browserAuth().then((auth) => {
+      if (!auth || disposed) return;
+      let identity: string | undefined;
+      const { data } = auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_OUT") login();
+        if (identity && session && identity !== session.user.id)
+          window.location.reload();
+        identity = session?.user.id;
       });
+      unsubscribe = () => data.subscription.unsubscribe();
+    });
     return () => {
       disposed = true;
       unsubscribe?.();
     };
-  }, [client]);
+  }, [demo]);
 
-  const failure = (error || isPaused) && (
-    <div role="alert">
-      {isPaused ? "You’re offline." : error?.message}{" "}
-      <button disabled={isFetching} onClick={() => void refetch()}>
-        Try again
-      </button>
-    </div>
-  );
-  if (data === null)
-    return (
-      <SignIn
-        onSuccess={() => {
-          if (client.getQueryData(workspaceKey) === null)
-            void client.resetQueries({ queryKey: workspaceKey });
-        }}
-      />
-    );
-  if (!data)
-    return (
-      <main>
-        <h1>VenueOS</h1>
-        {failure || <p role="status">Opening workspace…</p>}
-      </main>
-    );
   return (
-    <WorkspaceContext.Provider value={data}>
-      <Shell org={data.org} demo={data.demo}>
-        <main>
-          {failure}
-          {children}
-        </main>
-      </Shell>
-    </WorkspaceContext.Provider>
+    <Shell org={org} demo={demo}>
+      <main>{children}</main>
+    </Shell>
   );
 }

@@ -1,4 +1,4 @@
-import { useWorkspace, useWorkspaceMutation } from "@/shared/Workspace";
+import { useWorkspaceMutation } from "@/shared/queries";
 import { date, money } from "@/shared/format";
 import type { Show } from "@/shared/models";
 import { useRouter } from "next/navigation";
@@ -6,15 +6,14 @@ import { useEffect, useState } from "react";
 import { pay, release, reserveSeats } from "./api";
 
 export function Checkout({ show }: { show: Show }) {
-  const data = useWorkspace();
-  const hold = useWorkspaceMutation(reserveSeats);
-  const payment = useWorkspaceMutation(pay);
-  const cancel = useWorkspaceMutation(release);
+  const hold = useWorkspaceMutation("inventory", reserveSeats);
+  const payment = useWorkspaceMutation("sales", pay);
+  const cancel = useWorkspaceMutation("inventory", release);
   const pending = hold.isPending || payment.isPending || cancel.isPending;
   const error = hold.error || payment.error || cancel.error;
   const router = useRouter();
   const id = show.id;
-  const order = data.holds.find((hold) => hold.event === id);
+  const order = show.hold;
   const [selected, pick] = useState<string[]>([]);
   const busy = new Set(show.busy);
   const available = Math.max(0, show.layout.length - busy.size);

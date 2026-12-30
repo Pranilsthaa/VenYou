@@ -4,6 +4,7 @@ import {
   Header,
   Param,
   ParseIntPipe,
+  Query,
   StreamableFile,
 } from "@nestjs/common";
 import { Public, CurrentActor, type Actor } from "../auth/identity.guard";
@@ -28,9 +29,48 @@ export class WorkspaceController {
     });
   }
 
-  @Get("state")
-  @Header("Cache-Control", "private, no-store")
-  state(@CurrentActor() actor: Actor) {
-    return this.workspace.state(actor.staff, actor.buyer);
+  @Get("session")
+  session(@CurrentActor() actor: Actor) {
+    return this.workspace.session(actor.staff);
+  }
+
+  @Get("events")
+  events(@CurrentActor() actor: Actor, @Query("mine") mine?: string) {
+    return this.workspace.listings(mine === "1" ? actor.staff : undefined);
+  }
+
+  @Get("events/:id")
+  event(@CurrentActor() actor: Actor, @Param("id", ParseIntPipe) id: number) {
+    return this.workspace.event(actor.buyer, id);
+  }
+
+  @Get("tickets")
+  tickets(@CurrentActor() actor: Actor) {
+    return this.workspace.tickets(actor.buyer);
+  }
+
+  @Get("venues")
+  venues(@CurrentActor() actor: Actor) {
+    return this.workspace.venues(actor.staff);
+  }
+
+  @Get("venues/:id")
+  venue(@CurrentActor() actor: Actor, @Param("id", ParseIntPipe) id: number) {
+    return this.workspace.venue(actor.staff, id);
+  }
+
+  @Get("attendees")
+  attendees(@CurrentActor() actor: Actor) {
+    return this.workspace.attendees(actor.staff);
+  }
+
+  @Get("overview")
+  overview(@CurrentActor() actor: Actor) {
+    return this.workspace.overview(actor.staff);
+  }
+
+  @Get("finance")
+  finance(@CurrentActor() actor: Actor) {
+    return this.workspace.finance(actor.staff);
   }
 }

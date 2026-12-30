@@ -4,13 +4,11 @@ import { useEffect, useRef } from "react";
 import { date, money } from "@/shared/format";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useWorkspace } from "@/shared/Workspace";
+import { QueryStatus } from "@/shared/queries";
+import { useEvents } from "./api";
 import { Poster } from "./Poster";
 export function Events({ discover = false }: { discover?: boolean }) {
-  const data = useWorkspace();
-  const events = discover
-    ? data.events
-    : data.events.filter((event) => event.mine);
+  const listings = useEvents(!discover);
   const query = useSearchParams().get("q") ?? "";
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -23,9 +21,10 @@ export function Events({ discover = false }: { discover?: boolean }) {
     window.addEventListener("keydown", keyboard);
     return () => window.removeEventListener("keydown", keyboard);
   }, []);
+  if (!listings.data) return <QueryStatus query={listings} />;
   const term = query.trim().toLowerCase();
   const matches = (s: string) => s.toLowerCase().includes(term);
-  const list = events.filter((e) =>
+  const list = listings.data.filter((e) =>
     matches([e.title, e.name, e.city].join(" ")),
   );
   return (
@@ -61,11 +60,11 @@ export function Events({ discover = false }: { discover?: boolean }) {
               <p>
                 <MapPin size={14} /> {e.name}, {e.city}
               </p>
-              {!discover && <progress value={e.sold} max={e.layout.length} />}
+              {!discover && <progress value={e.sold} max={e.capacity} />}
               <div className="row">
                 {discover
                   ? money(e.price)
-                  : e.sold + " / " + e.layout.length + " sold"}
+                  : e.sold + " / " + e.capacity + " sold"}
                 <i />
                 <ArrowRight size={16} />
               </div>

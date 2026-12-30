@@ -1,5 +1,5 @@
 import { Pool } from "pg";
-import { ConflictException } from "@nestjs/common";
+import { ConflictException, ForbiddenException } from "@nestjs/common";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import * as schema from "./schema";
@@ -36,4 +36,10 @@ export async function organization(db: DB, staff: string) {
     .from(members)
     .where(eq(members.identity, staff));
   return member?.org ?? null;
+}
+
+export async function requireOrganization(db: DB, staff: string) {
+  const org = await organization(db, staff);
+  if (org === null) throw new ForbiddenException();
+  return org;
 }

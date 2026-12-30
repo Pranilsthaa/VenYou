@@ -1,5 +1,5 @@
-import type { Show } from "@/shared/models";
-export function Poster({ show }: { show: Show }) {
+import type { Listing } from "@/shared/models";
+export function Poster({ show }: { show: Listing }) {
   if (show.cover)
     return (
       <img

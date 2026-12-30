@@ -25,7 +25,7 @@ Next, verify hosted sessions and implement pooled PostgreSQL access. Repeat comp
 
 All twelve screens now use [App Router pages](architecture.md#frontend-routes). Verified checkout recovery through reload and browser history against production builds. The editor loads its canvas dependency on demand.
 
-Before deployment, verify hosted session restoration on direct entry and measure the workspace payload with a large event catalog. The local API currently returns the full authorized snapshot.
+Before deployment, verify hosted session restoration on direct entry and measure the event list with a large catalog.
 
 ## Drizzle ORM milestone
 
@@ -45,4 +45,10 @@ Completed the Neon schema migration and verified pooled reads. DATABASE_URL sele
 
 Adopted a shared Axios client, feature APIs and one TanStack Query workspace subscription. Kept the existing NestJS contract and all twelve routes. Verified both production builds, seven local database tests, both Chromium journeys and signed-out direct entry. See [client data flow](architecture.md#client-data-flow).
 
-Next, verify session renewal, account switching and sign-out with hosted identities. Add a public catalog response in NestJS before server-rendering discovery. Measure the authorized snapshot before splitting it into smaller queries.
+Next, verify session renewal, account switching and sign-out with hosted identities. Add a public catalog response in NestJS before server-rendering discovery.
+
+## Feature reads and Supabase forms
+
+Replaced the full workspace read with [feature endpoints](architecture.md#http-contract) and targeted invalidation. Added sign-in and registration routes. Verified the Node 24 builds, seven PostgreSQL tests, two browser journeys, per-page request counts and local authentication UI states. See the [verification scope](progress.md#feature-reads-and-account-screens).
+
+Next, check hosted confirmation and session handling, including a new buyer with no membership and a provisioned organizer. Review pagination with representative data and plan visitor-safe public discovery. The removed state endpoint requires coordinated deployment of both projects.
