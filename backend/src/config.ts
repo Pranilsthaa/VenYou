@@ -4,8 +4,8 @@ if (existsSync(".env")) process.loadEnvFile();
 
 export const config = {
   demo: process.env.VENUE_DEMO === "1",
-  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
-  supabaseKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  supabaseUrl: process.env.SUPABASE_URL,
+  supabaseKey: process.env.SUPABASE_PUBLISHABLE_KEY,
 };
 
 export function databaseUrl({
