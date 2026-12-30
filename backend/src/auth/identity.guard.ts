@@ -11,7 +11,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Request, Response } from "express";
 import { config } from "../config";
 
-export type Actor = { buyer: string; staff: string };
+export type Actor = { buyer: string; staff: string; email: string | null };
 type AuthenticatedRequest = Request & { actor: Actor };
 export const Public = Reflector.createDecorator<void>();
 export const CurrentActor = createParamDecorator(
@@ -35,7 +35,7 @@ export class IdentityGuard implements CanActivate {
   }
 
   private async identify(req: Request, res: Response): Promise<Actor> {
-    if (req.method === "POST") {
+    if (req.method === "POST" || req.method === "PATCH") {
       if (
         !req.is("application/json") ||
         req.headers["sec-fetch-site"] === "cross-site"
@@ -54,7 +54,7 @@ export class IdentityGuard implements CanActivate {
           maxAge: 86400000 * 30,
         });
       }
-      return { buyer: sid, staff: "demo0" };
+      return { buyer: sid, staff: "demo0", email: null };
     }
 
     const token = req.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1];
@@ -65,12 +65,17 @@ export class IdentityGuard implements CanActivate {
     const { data } = await auth.getClaims(token);
     if (
       !data?.claims.sub ||
+      data.claims.is_anonymous ||
       data.claims.iss !== url + "/auth/v1" ||
       data.claims.aud !== "authenticated" ||
       !data.claims.exp ||
       data.claims.exp <= Date.now() / 1000
     )
       throw new UnauthorizedException();
-    return { staff: data.claims.sub, buyer: data.claims.sub };
+    return {
+      staff: data.claims.sub,
+      buyer: data.claims.sub,
+      email: data.claims.email ?? null,
+    };
   }
 }

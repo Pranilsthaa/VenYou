@@ -1,3 +1,4 @@
+import { OrganizationModule } from "./organization/organization.module";
 import { DrizzleModule } from "@nestjs/drizzle";
 import { config, databaseUrl } from "./config";
 import { open } from "./database/database";
@@ -17,7 +18,7 @@ import { WorkspaceModule } from "./workspace/workspace.module";
         const db = open(databaseUrl({ local: config.demo }));
         try {
           await db
-            .select({ id: organizations.id })
+            .select({ id: organizations.id, type: organizations.type })
             .from(organizations)
             .limit(0);
           return { db };
@@ -29,6 +30,7 @@ import { WorkspaceModule } from "./workspace/workspace.module";
     }),
     BookingModule,
     OrganizerModule,
+    OrganizationModule,
     WorkspaceModule,
   ],
   providers: [

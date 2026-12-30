@@ -46,11 +46,19 @@ export class WorkspaceService {
 
   async session(staff: string) {
     const [membership] = await this.db
-      .select({ name: organizations.name })
+      .select({
+        id: organizations.id,
+        name: organizations.name,
+        role: members.role,
+      })
       .from(members)
       .innerJoin(organizations, eq(organizations.id, members.org))
       .where(eq(members.identity, staff));
-    return { org: membership?.name ?? null, demo: config.demo };
+    return {
+      membership: membership ?? null,
+      org: membership?.name ?? null,
+      demo: config.demo,
+    };
   }
 
   async listings(staff?: string) {

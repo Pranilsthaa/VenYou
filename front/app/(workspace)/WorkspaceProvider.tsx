@@ -11,6 +11,7 @@ import { ApiError } from "@/shared/api/errors";
 import { browserAuth } from "@/shared/api/session";
 import { QueryStatus } from "@/shared/queries";
 import { useLiveState } from "@/shared/useLiveState";
+import { clearDraft } from "@/features/organization/draft";
 import { Shell } from "./Shell";
 
 function login() {
@@ -53,15 +54,21 @@ function Workspace({ children }: { children: ReactNode }) {
         <QueryStatus query={session} />
       </main>
     );
-  return <ConnectedWorkspace {...session.data}>{children}</ConnectedWorkspace>;
+  return (
+    <ConnectedWorkspace key={session.data.userId} {...session.data}>
+      {children}
+    </ConnectedWorkspace>
+  );
 }
 
 function ConnectedWorkspace({
   children,
+  userId,
   org,
   demo,
 }: {
   children: ReactNode;
+  userId: string;
   org: string | null;
   demo: boolean;
 }) {
@@ -72,12 +79,13 @@ function ConnectedWorkspace({
     let unsubscribe: (() => void) | undefined;
     void browserAuth().then((auth) => {
       if (!auth || disposed) return;
-      let identity: string | undefined;
+
       const { data } = auth.onAuthStateChange((event, session) => {
-        if (event === "SIGNED_OUT") login();
-        if (identity && session && identity !== session.user.id)
-          window.location.reload();
-        identity = session?.user.id;
+        if (event === "SIGNED_OUT") {
+          clearDraft(userId);
+          login();
+        }
+        if (session && userId !== session.user.id) window.location.reload();
       });
       unsubscribe = () => data.subscription.unsubscribe();
     });
@@ -85,7 +93,15 @@ function ConnectedWorkspace({
       disposed = true;
       unsubscribe?.();
     };
-  }, [demo]);
+  }, [demo, userId]);
+  useEffect(() => {
+    if (org) clearDraft(userId);
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) window.location.reload();
+    }
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, [org, userId]);
 
   return (
     <Shell org={org} demo={demo}>

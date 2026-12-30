@@ -1,4 +1,14 @@
-export type Session = { org: string | null; demo: boolean };
+export type Session = {
+  userId: string;
+  email: string | null;
+  membership: {
+    id: number;
+    name: string;
+    role: "OWNER" | "ADMIN" | "STAFF";
+  } | null;
+  org: string | null;
+  demo: boolean;
+};
 export type Seat = { label: string; x: number; y: number };
 export type Venue = {
   id: number;

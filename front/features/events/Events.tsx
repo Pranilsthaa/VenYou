@@ -5,9 +5,11 @@ import { date, money } from "@/shared/format";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { QueryStatus } from "@/shared/queries";
+import { useSession } from "@/features/auth/useSession";
 import { useEvents } from "./api";
 import { Poster } from "./Poster";
 export function Events({ discover = false }: { discover?: boolean }) {
+  const session = useSession().data;
   const listings = useEvents(!discover);
   const query = useSearchParams().get("q") ?? "";
   const input = useRef<HTMLInputElement>(null);
@@ -22,6 +24,19 @@ export function Events({ discover = false }: { discover?: boolean }) {
     return () => window.removeEventListener("keydown", keyboard);
   }, []);
   if (!listings.data) return <QueryStatus query={listings} />;
+  if (!discover && !listings.data.length)
+    return (
+      <section>
+        <h2 className="welcome">Welcome to {session?.org}</h2>
+        <p>
+          Set up your first venue, then publish an event. Ticket sales and
+          check-ins will appear here.
+        </p>
+        <Link href="/venues/new" className="primary">
+          Create your first venue <ArrowRight size={16} />
+        </Link>
+      </section>
+    );
   const term = query.trim().toLowerCase();
   const matches = (s: string) => s.toLowerCase().includes(term);
   const list = listings.data.filter((e) =>
@@ -29,6 +44,18 @@ export function Events({ discover = false }: { discover?: boolean }) {
   );
   return (
     <>
+      {discover && session && !session.demo && !session.membership && (
+        <section className="row">
+          <div>
+            <h2>Hosting an event?</h2>
+            <p>Manage venues and sell tickets with this account.</p>
+          </div>
+          <i />
+          <Link href="/onboarding/organizer" className="primary">
+            Become an organizer <ArrowRight size={16} />
+          </Link>
+        </section>
+      )}
       <div className="row">
         <h2>{discover ? "Explore Nepal" : "Published events"}</h2>
         <i />
@@ -72,7 +99,11 @@ export function Events({ discover = false }: { discover?: boolean }) {
           </Link>
         ))}
       </div>
-      {!list.length && <p>No matching events</p>}
+      {!list.length && (
+        <p>
+          {term ? "No matching events" : "No events have been published yet."}
+        </p>
+      )}
     </>
   );
 }

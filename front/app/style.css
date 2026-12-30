@@ -399,3 +399,29 @@ code {
     break-inside: avoid;
   }
 }
+
+.welcome {
+  overflow-wrap: anywhere;
+}
+.workspace-name,
+footer b {
+  display: block;
+  max-width: 32vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+aside a svg {
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  header button {
+    padding: 8px;
+  }
+  header {
+    gap: 5px;
+  }
+  aside a span {
+    max-width: 92px;
+  }
+}

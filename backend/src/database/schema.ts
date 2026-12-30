@@ -13,6 +13,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -20,17 +21,37 @@ type Layout = { label: string; x: number; y: number }[];
 const jpeg = customType<{ data: Uint8Array }>({ dataType: () => "bytea" });
 const instant = (name: string) => timestamp(name, { withTimezone: true });
 
-export const organizations = pgTable("organizations", {
-  id: serial().primaryKey(),
-  name: text().notNull().unique("organizations_name_key"),
-});
+export const organizations = pgTable(
+  "organizations",
+  {
+    id: serial().primaryKey(),
+    name: text().notNull().unique("organizations_name_key"),
+    type: text(),
+    description: text(),
+    logo: jpeg(),
+    contactEmail: text("contact_email"),
+    phone: text(),
+    city: text(),
+    address: text(),
+    website: text(),
+  },
+  (t) => [
+    uniqueIndex("organizations_name_normalized").on(
+      sql`lower(btrim(regexp_replace(${t.name}, '[[:space:]]+', ' ', 'g')))`,
+    ),
+  ],
+);
 export const members = pgTable(
   "members",
   {
     identity: text().primaryKey(),
+    role: text({ enum: ["OWNER", "ADMIN", "STAFF"] })
+      .notNull()
+      .default("STAFF"),
     org: integer(),
   },
   (t) => [
+    check("members_role_valid", sql`${t.role} in ('OWNER','ADMIN','STAFF')`),
     foreignKey({
       name: "members_org_fkey",
       columns: [t.org],

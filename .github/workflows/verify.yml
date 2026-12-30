@@ -16,6 +16,10 @@ jobs:
           - 127.0.0.1:5432:5432
         options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:55437
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local-test
+      SUPABASE_URL: http://127.0.0.1:55437
+      SUPABASE_PUBLISHABLE_KEY: local-test
       DATABASE_URL: postgresql://postgres@127.0.0.1:5432/venueos
       TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/postgres
     steps:
@@ -43,8 +47,14 @@ jobs:
       - name: Test both services
         run: |
           npm --prefix backend run db:seed
-          VENUE_DEMO=1 npm --prefix backend run start:prod &
+          (cd backend && exec node dist/main.js) &
+          api=$!
           npm --prefix front start &
           curl --retry 40 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4000/api/health
           curl --retry 40 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3000/api/health
-          npm --prefix front run test:e2e
+          VENUE_AUTH_TEST=1 npm --prefix front run test:e2e -- organizer.spec.ts
+          kill "$api"
+          wait "$api" || test "$?" = 143
+          VENUE_DEMO=1 npm --prefix backend run start:prod &
+          curl --retry 40 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4000/api/health
+          npm --prefix front run test:e2e -- booking.spec.ts

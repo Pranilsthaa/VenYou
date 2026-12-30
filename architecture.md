@@ -11,6 +11,7 @@ The two npm projects build independently. The HTTP contract below connects them.
 | `backend/src/main.ts` and `app.module.ts` | Bootstrap Nest, apply the API prefix and register feature modules, the guard, validation pipe and refresh interceptor |
 | `backend/src/auth` | Identify buyers and staff on every protected request. Only health and JPEG reads are public |
 | `backend/src/booking` | Reserve inventory, calculate discounted prices, release holds and issue tickets |
+| `backend/src/organization` | Create a profile with its owner, read the current profile and authorize owner edits |
 | `backend/src/organizer` | Check membership, save venues, publish events, manage promotions and expenses, and admit guests |
 | `backend/src/workspace` | Read scoped workspace state, summarize sales, serve covers and report database readiness |
 | `backend/src/database` | Define the Drizzle schema, initialize the PostgreSQL pool, apply migrations and seed the local demo |
@@ -29,7 +30,7 @@ For checkout, follow `front/features/booking/Checkout.tsx` through `reserveSeats
 
 The [Axios instance](front/shared/api/apiInstance.ts) sends requests through the same-origin `/api` proxy with a 15-second timeout. It reads the current Supabase token on each request. The browser supplies the local demo cookie automatically. HTTP errors carry a status so the UI can distinguish an expired session from a failed connection.
 
-The [workspace provider](front/app/(workspace)/WorkspaceProvider.tsx) owns one in-memory TanStack Query client. A small `GET /api/session` request establishes the demo buyer cookie and supplies the organization name when the viewer is a member. Individual screens call their feature hooks. The cache key includes the resource and URL so organizer listings and discovery stay separate. A 401 navigates to sign-in with the original path and query. Signing out or switching accounts leaves the current workspace and its cache.
+The [workspace provider](front/app/(workspace)/WorkspaceProvider.tsx) owns one in-memory TanStack Query client. A small `GET /api/session` request establishes the demo buyer cookie and returns the verified buyer ID, email, demo flag and optional membership. Individual screens call their feature hooks. The cache key includes the resource and URL so organizer listings and discovery stay separate. A 401 navigates to sign-in with the original path and query. Signing out or switching accounts leaves the current workspace and its cache.
 
 [Query policies](front/shared/queries.tsx) allow one retry after network and server errors. Only checkout and My tickets poll every 15 seconds while visible because seat holds can expire without a write. Other reads stay fresh for 30 seconds unless invalidated. [Socket.IO](front/shared/useLiveState.ts) receives cache topics and refreshes active queries after reconnect. For example, a seat hold invalidates event details and buyer tickets. Saving a promotion invalidates finance. Notifications contain no records or identifiers.
 
@@ -43,9 +44,10 @@ The URL selects the page. Workspace pages live in `front/app/(workspace)`. The s
 |---|---|
 | Authentication | `/login`, `/register` |
 | Organizer | `/`, `/events`, `/events/new`, `/venues`, `/venues/new`, `/venues/[id]/edit`, `/finance`, `/attendees`, `/check-in` |
+| Buyer onboarding | `/onboarding/organizer` |
 | Box office | `/discover`, `/discover/[id]`, `/tickets` |
 
-Next.js prerenders ten workspace shells and renders the two ID routes and both authentication pages on demand. The browser loads private data after hydration. NestJS enforces authorization on every protected request. The organizer layout sends nonmembers to discovery. Malformed IDs are rejected on the server. Unknown records return API 404 and display the route’s missing-page UI. The initial page response can still be HTTP 200. Overview, Events and Discover keep the event search in the `q` query parameter.
+Next.js prerenders workspace shells and renders the two ID routes and both authentication pages on demand. The browser loads private data after hydration. NestJS enforces authorization on every protected request. The organizer layout sends nonmembers to discovery. Malformed IDs are rejected on the server. Unknown records return API 404 and display the route’s missing-page UI. The initial page response can still be HTTP 200. Overview, Events and Discover keep the event search in the `q` query parameter.
 
 For public discovery, add a visitor-safe catalog endpoint in NestJS before server-rendering listings and event metadata. Keep private bookings, finance and live seat changes out of shared caches.
 
@@ -70,12 +72,15 @@ The event snapshot and seat rows are created together. A version predicate preve
 
 ## HTTP contract
 
-All routes below use /api. POST bodies are JSON. The local API sets a buyer cookie. In hosted mode send a Supabase bearer token. The API derives staff membership from the identity. Protected responses use `Cache-Control: private, no-store`. Payment, release and scan actions return HTTP 200. Creation requests return 201. Missing covers return 404. Conflicts return 409. Socket.IO on /api/live emits refresh after successful mutations and carries no ticket data.
+All routes below use /api. POST and PATCH bodies are JSON. The local API sets a buyer cookie. In hosted mode send a Supabase bearer token. The API derives staff membership from the identity. Protected responses use `Cache-Control: private, no-store`. Payment, release and scan actions return HTTP 200. Creation requests return 201. Missing covers return 404. Conflicts return 409. Socket.IO on /api/live emits refresh after successful mutations and carries no ticket data.
 
 | Method and path | Input or output |
 |---|---|
 | GET health | Database readiness |
-| GET session | Organization name or null, plus demo flag |
+| GET session | userId, email, demo, org name and nullable membership with id, name and role |
+| POST organizations | Name, type, contactEmail, phone and city. Optional description, logo, address and website. Creates the profile and owner and returns the profile |
+| GET organizations/current | Member profile for the authenticated organization. Returns 403 to nonmembers |
+| PATCH organizations/current | Owner-only partial profile edit with the same fields. Cannot change identity, organization ID or role |
 | GET events | Published summaries including capacity and sold count. `?mine=1` requires membership and limits results to that organization |
 | GET events/:id | One layout, unavailable labels and the buyer’s first active hold for the event |
 | GET tickets | The buyer’s tickets with event details and resumable holds |
@@ -95,6 +100,16 @@ All routes below use /api. POST bodies are JSON. The local API sets a buyer cook
 | POST promo | event, code, discount percentage |
 
 The finance response includes `orders`, `sales`, `costs`, `net` and a sparse `byEvent` map keyed by event ID. Missing entries represent zero activity. Amounts are integer paisa. PostgreSQL groups paid orders by event before the service combines them with expenses.
+
+## Organizer onboarding
+
+The guard verifies the Supabase token before Nest validates the strict Zod body. Email from the verified claims prefills the contact field. A contact email never identifies an owner. Anonymous Supabase identities cannot enter the workspace. The demo bypass is restricted to local databases and rejects profile creation and edits.
+
+Migration 0001 keeps existing organization fields compatible by making new fields nullable. The browser compresses a logo using the existing JPEG utility and the API stores its bytes in PostgreSQL. Session reads omit this payload. A unique expression index compares names after whitespace normalization and lowercasing.
+
+Creation checks membership and inserts the profile and OWNER in one transaction. The identity primary key arbitrates competing requests. The insert may only update a legacy row whose organization is null. A losing transaction rolls back the new profile and returns 409. OWNER, ADMIN and STAFF retain organizer operations. Only OWNER can edit the organization profile. To support several organizations later, use a composite identity and organization key, scope query keys by the selected organization and check membership on every request before resolving its resources.
+
+The workspace provider handles authentication and safe sign-in redirects. The onboarding client saves a versioned tab draft scoped to the buyer ID. The mutation checks a fresh session before writing and reconciles it again after success, conflict or an ambiguous network failure. It never retries a write automatically. The cached membership drives the sidebar and redirects members to the dashboard. Sign-out removes the draft and leaves the workspace, and account changes reload the session and query cache.
 
 ## Design
 
