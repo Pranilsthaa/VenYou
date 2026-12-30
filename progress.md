@@ -135,3 +135,12 @@ Configured Drizzle Kit to use the application's PGlite data path. On Node 24, tw
 - Replaced PGlite with node-postgres. The backend loads its own .env. The configured Neon direct and pooled endpoints both reported empty public and drizzle schemas before migration. Applied the baseline via the direct connection and verified all nine tables and one journal entry via the pool. No demo seed or historical data import ran on Neon.
 - Node 24 local PostgreSQL 18 checks passed for migration, repeat migration via Drizzle Kit, seeding, seven pooled database tests and two Chromium journeys. Both projects passed typecheck and production builds. NestJS served health and returned 401 for anonymous state access with demo mode disabled.
 - Pending work includes authenticated Supabase sign-in with a provisioned membership and hosted concurrency testing. The old local data directory is preserved.
+
+## Frontend routing and API client
+
+- Replaced the string-based request dispatcher with a shared Axios client and typed feature APIs. TanStack Query manages the workspace read, write status and refreshes. Socket.IO still notifies other browsers of changes.
+- Kept the twelve App Router paths. Added typed page parameters, context-specific missing pages, URL search and route recovery. Venue drafts keep their starting version when a live update arrives.
+- Both Node 24 projects passed lint, typecheck and production builds. Seven database tests passed on disposable PostgreSQL. Both production Playwright journeys passed with Chromium 1254, including checkout recovery, QR check-in and cross-browser holds.
+- Checked filtered discovery, malformed and unknown event IDs, a missing venue and direct entry to My tickets with demo mode off. Anonymous state access returned 401 and the browser presented sign-in.
+- Reusing the demo database exposed a strict Playwright locator matching `SAVE20` on two events. Both journeys passed again on a fresh disposable database. Scope the finance assertions to their event before reusing seeded instances.
+- Still open are hosted Supabase account and session checks, visitor-safe server-rendered discovery and measuring the full workspace response at production data volumes.

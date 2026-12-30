@@ -1,41 +1,43 @@
-import { signIn } from "@/shared/api";
-import type { Message } from "@/shared/models";
-export function SignIn({
-  error,
-  notice,
-  say,
-  onSuccess,
-}: {
-  error: string;
-  notice: string;
-  say: Message;
-  onSuccess: () => void;
-}) {
+import { useActionState } from "react";
+import { signIn } from "./api";
+
+export function SignIn({ onSuccess }: { onSuccess: () => void }) {
+  const [message, login, pending] = useActionState(
+    async (_previous: string, form: FormData) => {
+      try {
+        await signIn(form);
+        onSuccess();
+        return "";
+      } catch (error) {
+        return error instanceof Error ? error.message : "Sign-in failed.";
+      }
+    },
+    "",
+  );
   return (
-    <main>
-      <h1>VenueOS</h1>
-      {error === "Sign in" ? (
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const f = new FormData(e.currentTarget);
-            if (await signIn(f)) onSuccess();
-            else say("Sign-in failed");
-          }}
-        >
-          <input aria-label="Email" type="email" name="email" required />
-          <input
-            aria-label="Password"
-            type="password"
-            name="password"
-            required
-          />
-          <button>Sign in</button>
-          {notice}
+    <main className="sign-in">
+      <section>
+        <h1>Sign in to VenueOS</h1>
+        <form action={login}>
+          <label>
+            Email
+            <input type="email" name="email" autoComplete="username" required />
+          </label>
+          <label>
+            Password
+            <input
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              required
+            />
+          </label>
+          {message && <p role="alert">{message}</p>}
+          <button className="primary" disabled={pending}>
+            {pending ? "Signing in…" : "Sign in"}
+          </button>
         </form>
-      ) : (
-        error || "Opening workspace…"
-      )}
+      </section>
     </main>
   );
 }

@@ -1,15 +1,23 @@
-import { useEffect, useState } from "react";
+import { useWorkspace, useWorkspaceMutation } from "@/shared/Workspace";
 import { date, money } from "@/shared/format";
-import { useRouter } from "next/navigation";
-import { useWorkspace } from "@/shared/Workspace";
 import type { Show } from "@/shared/models";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { pay, release, reserveSeats } from "./api";
+
 export function Checkout({ show }: { show: Show }) {
-  const { act, pending, data } = useWorkspace();
+  const data = useWorkspace();
+  const hold = useWorkspaceMutation(reserveSeats);
+  const payment = useWorkspaceMutation(pay);
+  const cancel = useWorkspaceMutation(release);
+  const pending = hold.isPending || payment.isPending || cancel.isPending;
+  const error = hold.error || payment.error || cancel.error;
   const router = useRouter();
   const id = show.id;
   const order = data.holds.find((hold) => hold.event === id);
   const [selected, pick] = useState<string[]>([]);
-  const available = show.layout.length - (show.busy?.length ?? 0);
+  const busy = new Set(show.busy);
+  const available = Math.max(0, show.layout.length - busy.size);
   // Keep the buyer's own seats visible while the hold is active.
   const seats = order
     ? show.general
@@ -17,11 +25,12 @@ export function Checkout({ show }: { show: Show }) {
       : order.labels
     : show.general
       ? selected.slice(0, available)
-      : selected.filter((label) => !show.busy?.includes(label));
+      : selected.filter((label) => !busy.has(label));
   const [now, time] = useState(Date.now);
   const [promo, coupon] = useState("");
   useEffect(() => {
     if (order) {
+      time(Date.now());
       const t = setInterval(() => time(Date.now()), 1000);
       return () => clearInterval(t);
     }
@@ -37,6 +46,7 @@ export function Checkout({ show }: { show: Show }) {
       <p>
         {date(show.starts)} · {money(show.price)} per seat
       </p>
+      {error && <p role="alert">{error.message}</p>}
       {!order ? (
         <>
           {show.general ? (
@@ -71,7 +81,7 @@ export function Checkout({ show }: { show: Show }) {
                     aria-pressed={seats.includes(s.label)}
                     disabled={
                       pending ||
-                      show.busy?.includes(s.label) ||
+                      busy.has(s.label) ||
                       (seats.length >= 10 && !seats.includes(s.label))
                     }
                     className={seats.includes(s.label) ? "primary" : ""}
@@ -101,18 +111,16 @@ export function Checkout({ show }: { show: Show }) {
             <button
               className="primary"
               disabled={pending || !seats.length || seats.length > 10}
-              onClick={() =>
-                act(
-                  "hold",
+              onClick={() => {
+                payment.reset();
+                cancel.reset();
+                hold.mutate(
                   show.general
                     ? { id, promo, quantity: seats.length }
                     : { id, promo, labels: seats },
-                  () => {
-                    time(Date.now());
-                    pick([]);
-                  },
-                )
-              }
+                  { onSuccess: () => pick([]) },
+                );
+              }}
             >
               Reserve seats
             </button>
@@ -134,15 +142,17 @@ export function Checkout({ show }: { show: Show }) {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              act(
-                "pay",
+              if (!remaining || pending) return;
+              hold.reset();
+              cancel.reset();
+              payment.mutate(
                 {
                   id: order.id,
-                  email: new FormData(e.currentTarget).get("email"),
+                  email: String(
+                    new FormData(e.currentTarget).get("email"),
+                  ).trim(),
                 },
-                () => {
-                  router.replace("/tickets");
-                },
+                { onSuccess: () => router.replace("/tickets") },
               );
             }}
           >
@@ -156,11 +166,11 @@ export function Checkout({ show }: { show: Show }) {
             <button
               type="button"
               disabled={pending}
-              onClick={() =>
-                act("release", { id: order.id }, () => {
-                  pick([]);
-                })
-              }
+              onClick={() => {
+                hold.reset();
+                payment.reset();
+                cancel.mutate(order.id, { onSuccess: () => pick([]) });
+              }}
             >
               Release seats
             </button>

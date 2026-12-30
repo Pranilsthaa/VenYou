@@ -1,16 +1,17 @@
 "use client";
 import { ArrowRight, MapPin, Search } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { date, money } from "@/shared/format";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useWorkspace } from "@/shared/Workspace";
 import { Poster } from "./Poster";
 export function Events({ discover = false }: { discover?: boolean }) {
-  const { data } = useWorkspace();
+  const data = useWorkspace();
   const events = discover
     ? data.events
     : data.events.filter((event) => event.mine);
-  const [query, search] = useState("");
+  const query = useSearchParams().get("q") ?? "";
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     function keyboard(e: KeyboardEvent) {
@@ -22,7 +23,8 @@ export function Events({ discover = false }: { discover?: boolean }) {
     window.addEventListener("keydown", keyboard);
     return () => window.removeEventListener("keydown", keyboard);
   }, []);
-  const matches = (s: string) => s.toLowerCase().includes(query.toLowerCase());
+  const term = query.trim().toLowerCase();
+  const matches = (s: string) => s.toLowerCase().includes(term);
   const list = events.filter((e) =>
     matches([e.title, e.name, e.city].join(" ")),
   );
@@ -37,8 +39,15 @@ export function Events({ discover = false }: { discover?: boolean }) {
             ref={input}
             type="search"
             placeholder="Search events    ⌘ K"
-            value={query}
-            onChange={(e) => search(e.target.value)}
+            aria-label="Search events"
+            defaultValue={query}
+            onChange={(event) => {
+              const url = new URL(window.location.href);
+              const value = event.target.value;
+              if (value) url.searchParams.set("q", value);
+              else url.searchParams.delete("q");
+              window.history.replaceState(null, "", url);
+            }}
           />
         </label>
       </div>

@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { useWorkspace } from "@/shared/Workspace";
 export function Venues() {
-  const {
-    data: { venues },
-  } = useWorkspace();
+  const { venues } = useWorkspace();
+  if (!venues.length)
+    return <p>Create your first venue to start planning events.</p>;
   return venues.map((v) => (
     <section key={v.id} className="row">
       <b>{v.name}</b>

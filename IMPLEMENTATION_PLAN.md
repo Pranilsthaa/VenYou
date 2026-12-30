@@ -40,3 +40,9 @@ Verified that Drizzle Kit and the npm migration script share the PGlite journal 
 ## PostgreSQL provider switch
 
 Completed the Neon schema migration and verified pooled reads. DATABASE_URL selects Neon or local PostgreSQL. Supabase remains the identity provider. Verified concurrent holds, general admission capacity and payment retries against local PostgreSQL. Next verify hosted member access and repeat concurrency checks on a disposable branch.
+
+## Frontend routing and API client
+
+Adopted a shared Axios client, feature APIs and one TanStack Query workspace subscription. Kept the existing NestJS contract and all twelve routes. Verified both production builds, seven local database tests, both Chromium journeys and signed-out direct entry. See [client data flow](architecture.md#client-data-flow).
+
+Next, verify session renewal, account switching and sign-out with hosted identities. Add a public catalog response in NestJS before server-rendering discovery. Measure the authorized snapshot before splitting it into smaller queries.

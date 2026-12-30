@@ -1,44 +1,49 @@
 "use client";
 import { cover } from "@/shared/media";
 import { useRouter } from "next/navigation";
-import { useWorkspace } from "@/shared/Workspace";
+import { useWorkspace, useWorkspaceMutation } from "@/shared/Workspace";
+import Link from "next/link";
+import { publishEvent } from "./api";
+
+async function publish(form: FormData) {
+  const starts = new Date(String(form.get("starts")) + "+05:45");
+  if (!Number.isFinite(starts.getTime()))
+    throw new Error("Enter a valid start time.");
+  const file = form.get("cover");
+  return publishEvent({
+    title: String(form.get("title")),
+    cover: file instanceof File ? await cover(file) : undefined,
+    general: form.has("general"),
+    venue: Number(form.get("venue")),
+    starts: starts.toISOString(),
+    price: Math.round(100 * Number(form.get("price"))),
+  });
+}
+
 export function PublishEvent() {
-  const {
-    data: { venues },
-    pending,
-    act,
-    warn,
-  } = useWorkspace();
+  const { venues } = useWorkspace();
+  const publication = useWorkspaceMutation(publish);
   const router = useRouter();
+  if (!venues.length)
+    return (
+      <p>
+        <Link href="/venues/new">Create a venue</Link> before publishing an
+        event.
+      </p>
+    );
   return (
     <section>
       <p>
         Publishing snapshots the current venue layout. Future edits apply to new
         events only.
       </p>
+      {publication.error && <p role="alert">{publication.error.message}</p>}
       <form
-        onSubmit={async (e) => {
+        onSubmit={(e) => {
           e.preventDefault();
-          const f = new FormData(e.currentTarget);
-          let jpeg;
-          try {
-            jpeg = await cover(f.get("cover") as File);
-          } catch (e) {
-            warn((e as Error).message);
-            return;
-          }
-          act(
-            "publish",
-            {
-              title: f.get("title"),
-              cover: jpeg,
-              general: f.has("general"),
-              venue: Number(f.get("venue")),
-              starts: new Date(f.get("starts") + ":00+05:45").toISOString(),
-              price: 100 * Number(f.get("price")),
-            },
-            () => router.replace("/events"),
-          );
+          publication.mutate(new FormData(e.currentTarget), {
+            onSuccess: () => router.replace("/events"),
+          });
         }}
       >
         <label>
@@ -71,7 +76,7 @@ export function PublishEvent() {
           Price (NPR)
           <input type="number" min="1" name="price" required />
         </label>
-        <button className="primary" disabled={pending}>
+        <button className="primary" disabled={publication.isPending}>
           Publish event
         </button>
       </form>

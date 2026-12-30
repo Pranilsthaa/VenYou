@@ -52,23 +52,3 @@ export type State = {
   }[];
 };
 export type Order = { id: string; total: number; expires: string };
-
-export type Results = {
-  hold: Order;
-  scan: { title: string; label: string };
-  pay: unknown;
-  release: unknown;
-  expense: unknown;
-  promo: unknown;
-  publish: unknown;
-  venue: unknown;
-};
-export type Mutation = {
-  pending: boolean;
-  act: <K extends keyof Results>(
-    action: K,
-    body: unknown,
-    done: (value: Results[K]) => void,
-  ) => Promise<void>;
-};
-export type Message = (value: string) => void;

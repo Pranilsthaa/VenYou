@@ -1,13 +1,18 @@
 import { useState } from "react";
 import { Circle, Group, Layer, Stage, Text } from "react-konva";
 import type { Seat, Venue } from "@/shared/models";
+import type { VenueInput } from "./api";
 export default function Designer({
-  venue,
+  venue: initialVenue,
+  pending,
   save,
 }: {
   venue?: Venue;
-  save: (v: Partial<Venue>) => void;
+  pending: boolean;
+  save: (v: VenueInput) => void;
 }) {
+  // Keep the version that produced this draft even when live data changes.
+  const [venue] = useState(initialVenue);
   const [grid, set] = useState<Seat[]>(venue?.layout || []);
   const [history, record] = useState<Seat[][]>([]);
   const [zoom, scale] = useState(1);
@@ -146,7 +151,7 @@ export default function Designer({
           City
           <input name="city" defaultValue={venue?.city} required />
         </label>
-        <button className="primary" disabled={!grid.length}>
+        <button className="primary" disabled={pending || !grid.length}>
           Save {grid.length} seats
         </button>
       </form>

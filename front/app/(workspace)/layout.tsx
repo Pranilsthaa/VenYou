@@ -1,4 +1,5 @@
-import { WorkspaceLayout } from "@/shared/Workspace";
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return <WorkspaceLayout>{children}</WorkspaceLayout>;
+import { WorkspaceProvider } from "./WorkspaceProvider";
+
+export default function Layout({ children }: LayoutProps<"/">) {
+  return <WorkspaceProvider>{children}</WorkspaceProvider>;
 }

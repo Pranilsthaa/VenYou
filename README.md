@@ -42,7 +42,9 @@ Next.js uses Turbopack for development and production builds. It serves port 300
 3. Use Discover to reserve seats or general admission. Confirm the discounted total and simulate payment within ten minutes.
 4. Open My tickets and print a pass. Check-in accepts a QR photo or the copied ticket code. Only the organizer for that event can admit a guest.
 
-Each workspace screen has a [direct URL](architecture.md#frontend-routes). Open `/discover` to browse events, or visit `/tickets` to resume a hold before it expires. Use the same browser profile or signed-in account.
+Each workspace screen has a [direct URL](architecture.md#frontend-routes). Open `/discover` to browse events or use `/discover?q=Afterglow` for a filtered view. Visit `/tickets` to resume a hold before it expires. Use the same browser profile or signed-in account.
+
+The Next.js shell loads private workspace data in the browser. [Client data flow](architecture.md#client-data-flow) describes the shared Axios client, feature APIs and TanStack Query refresh policy.
 
 ## Drizzle workflow
 
@@ -74,7 +76,7 @@ npm --prefix front start
 CHROMIUM_PATH=/usr/bin/chromium npm --prefix front run test:e2e
 ```
 
-If system Chromium is unavailable, run npx playwright install chromium from front and omit CHROMIUM_PATH. Playwright creates records, so use only the disposable instance. The database suite creates and removes its own schema in the local TEST_DATABASE_URL database. Screenshots appear in front/test-results.
+If system Chromium is unavailable, run npx playwright install chromium from front and omit CHROMIUM_PATH. Use a fresh disposable database for each Playwright run. The finance journey expects a single matching promotion and expense across events. The database suite creates and removes its own schema in the local TEST_DATABASE_URL database. Screenshots appear in front/test-results.
 
 ## Authentication and configuration
 

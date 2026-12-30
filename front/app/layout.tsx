@@ -4,7 +4,7 @@ export const metadata = {
   title: { default: "VenueOS · Event workspace", template: "%s · VenueOS" },
   description: "Plan venues, book seats and check in guests.",
 };
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default function Layout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
       <body>{children}</body>

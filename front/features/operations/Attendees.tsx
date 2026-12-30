@@ -1,9 +1,7 @@
 "use client";
 import { useWorkspace } from "@/shared/Workspace";
 export function Attendees() {
-  const {
-    data: { bookings },
-  } = useWorkspace();
+  const { bookings } = useWorkspace();
   return (
     <section>
       <h2>{bookings.length} paid seats</h2>

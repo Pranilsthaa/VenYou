@@ -34,9 +34,7 @@ function Pass({ ticket, show }: { ticket: TicketData; show: Show }) {
 }
 
 export function Tickets() {
-  const {
-    data: { events, tickets, holds },
-  } = useWorkspace();
+  const { events, tickets, holds } = useWorkspace();
   const shows = new Map(events.map((e) => [e.id, e]));
   return (
     <>

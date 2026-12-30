@@ -1,8 +1,10 @@
 "use client";
 import { money } from "@/shared/format";
-import { useWorkspace } from "@/shared/Workspace";
+import { useWorkspace, useWorkspaceMutation } from "@/shared/Workspace";
+import { saveEntry } from "./api";
 export function Finance() {
-  const { data, act, pending, say } = useWorkspace();
+  const data = useWorkspace();
+  const entry = useWorkspaceMutation(saveEntry);
   const mine = data.events.filter((e) => e.mine);
   const { sales, costs, orders, net, byEvent } = data.finance;
   return (
@@ -40,6 +42,8 @@ export function Finance() {
           );
         })}
       </section>
+      {entry.error && <p role="alert">{entry.error.message}</p>}
+      {entry.isSuccess && <p role="status">Saved</p>}
       {(["expense", "promo"] as const).map((action) => (
         <section key={action}>
           <h2>
@@ -50,19 +54,20 @@ export function Finance() {
               e.preventDefault();
               const form = e.currentTarget;
               const f = new FormData(form);
-              act(
-                action,
-                {
-                  event: Number(f.get("event")),
-                  description: f.get("description"),
-                  amount: 100 * Number(f.get("amount")),
-                  code: f.get("code"),
-                  discount: Number(f.get("discount")),
-                },
-                () => {
-                  form.reset();
-                  say("Saved");
-                },
+              const event = Number(f.get("event"));
+              entry.mutate(
+                action === "expense"
+                  ? {
+                      event,
+                      description: String(f.get("description")),
+                      amount: Math.round(100 * Number(f.get("amount"))),
+                    }
+                  : {
+                      event,
+                      code: String(f.get("code")),
+                      discount: Number(f.get("discount")),
+                    },
+                { onSuccess: () => form.reset() },
               );
             }}
           >
@@ -105,7 +110,10 @@ export function Finance() {
                 </label>
               </>
             )}
-            <button className="primary" disabled={pending}>
+            <button
+              className="primary"
+              disabled={entry.isPending || !mine.length}
+            >
               Save {action}
             </button>
           </form>

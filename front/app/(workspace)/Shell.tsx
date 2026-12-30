@@ -1,9 +1,11 @@
 import { useState, type ReactNode } from "react";
-import { signOut } from "./api";
+import { useMutation } from "@tanstack/react-query";
+import { signOut } from "@/features/auth/api";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
+  LogOut,
   CalendarDays,
   Armchair,
   ScanLine,
@@ -33,6 +35,7 @@ export function Shell({
   demo: boolean;
   children: ReactNode;
 }) {
+  const logout = useMutation({ mutationFn: signOut, networkMode: "always" });
   const pathname = usePathname();
   const section = links.find(
     ({ href }) => pathname === href || pathname.startsWith(href + "/"),
@@ -74,7 +77,6 @@ export function Shell({
         <footer>
           <b>{org || "Guest"}</b>
           <p>{demo ? "Local demo" : "Connected"}</p>
-          {!demo && <button onClick={signOut}>Sign out</button>}
         </footer>
       </aside>
       <div className="body">
@@ -82,6 +84,7 @@ export function Shell({
           <button
             className="toggle"
             aria-label="Toggle sidebar"
+            aria-expanded={!small}
             onClick={() => collapse(!small)}
           >
             <PanelLeft size={17} />
@@ -90,10 +93,25 @@ export function Shell({
           <ChevronRight size={14} />
           {section?.name ?? "Finance"}
           <i />
-          <button aria-label="Change theme" onClick={() => theme(!dark)}>
+          <button
+            aria-label="Change theme"
+            aria-pressed={dark}
+            onClick={() => theme(!dark)}
+          >
             {dark ? <Sun size={17} /> : <Moon size={17} />}
           </button>
+          {!demo && (
+            <button
+              aria-label="Sign out"
+              title="Sign out"
+              disabled={logout.isPending}
+              onClick={() => logout.mutate()}
+            >
+              <LogOut size={17} />
+            </button>
+          )}
         </header>
+        {logout.error && <p role="alert">{logout.error.message}</p>}
         {children}
       </div>
     </div>

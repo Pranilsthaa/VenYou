@@ -14,15 +14,24 @@ The two npm projects build independently. The HTTP contract below connects them.
 | `backend/src/organizer` | Check membership, save venues, publish events, manage promotions and expenses, and admit guests |
 | `backend/src/workspace` | Read scoped workspace state, summarize sales, serve covers and report database readiness |
 | `backend/src/database` | Define the Drizzle schema, initialize the PostgreSQL pool, apply migrations and seed the local demo |
-| `front/app` | Define App Router pages, layouts, metadata, loading states and error boundaries |
-| `front/features` | Own each workflow's forms, rendering and local state |
-| `front/shared` | Provide the shell, client models, HTTP client, live state hook, formatting and media helpers |
+| `front/app` | Define App Router pages, typed route parameters, metadata and recovery UI. The workspace layout mounts the shell and query provider |
+| `front/features` | Own each workflow's forms, local state and typed API calls in the feature's `api.ts` |
+| `front/shared/api` | Configure the browser Axios instance, Supabase session access and error handling |
+| `front/shared` | Share workspace data, mutation policy, client models, formatting and media helpers |
 
 Each Nest feature keeps its controller, service and request schemas together. Controllers handle HTTP and delegate to services. The global StandardSchemaValidationPipe checks the Zod schemas declared on request bodies. AppModule registers DrizzleModule once. Each service receives the typed PostgreSQL database through `@InjectDrizzle()`. Nest closes the client at shutdown. Feature services use the Drizzle query builder and transactions directly. PostgreSQL expressions handle time, UUIDs and inventory aggregates.
 
 The application, seed command and database tests use the same [Drizzle schema](backend/src/database/schema.ts). The migration command and tests share the migration runner. Drizzle Kit reads `backend/drizzle.config.ts` and writes SQL and snapshots to `backend/database/drizzle`. See the [migration workflow](README.md#drizzle-workflow).
 
-For checkout, follow `front/features/booking/Checkout.tsx` through `shared/api.ts` to `BookingController.hold` and `BookingService.hold`. The service locks the event, calculates the group price and assigns all seats in one transaction. A successful POST triggers a refresh. The client ignores stale responses and polls every 15 seconds as a fallback.
+For checkout, follow `front/features/booking/Checkout.tsx` through `reserveSeats` in [booking/api.ts](front/features/booking/api.ts) to `BookingController.hold` and `BookingService.hold`. The service locks the event, calculates the group price and assigns all seats in one transaction.
+
+## Client data flow
+
+The [Axios instance](front/shared/api/apiInstance.ts) sends requests through the same-origin `/api` proxy with a 15-second timeout. It reads the current Supabase token on each request. The browser supplies the local demo cookie automatically. HTTP errors carry a status so the UI can distinguish an expired session from a failed connection.
+
+The [workspace provider](front/app/(workspace)/WorkspaceProvider.tsx) creates one in-memory TanStack Query client per mounted workspace. [useLiveState](front/shared/useLiveState.ts) subscribes to one `GET /api/state` query. Socket.IO refresh and reconnect events invalidate it, with a 15-second foreground polling fallback. A failed read can retry once for a network error or server failure. A 401 replaces the snapshot with the signed-out state. Changing accounts resets the query.
+
+Use [useWorkspaceMutation](front/shared/Workspace.tsx) for feature writes. It refreshes the snapshot even on a conflict or lost response because the server may already have changed inventory. Writes run once and are never queued for replay on reconnect. Keep form feedback and navigation in the feature.
 
 ## Frontend routes
 
@@ -33,7 +42,9 @@ The URL selects the page. Each route has a server `page.tsx` under `front/app/(w
 | Organizer | `/`, `/events`, `/events/new`, `/venues`, `/venues/new`, `/venues/[id]/edit`, `/finance`, `/attendees`, `/check-in` |
 | Box office | `/discover`, `/discover/[id]`, `/tickets` |
 
-The workspace layout keeps one live subscription across navigations. Client features read the authenticated snapshot through `useWorkspace`. The organizer layout redirects nonmembers to discovery. NestJS enforces access on every protected request. The app checks venue and event availability against the client snapshot, so an unknown numeric ID can render the not-found screen after HTTP 200.
+Next.js prerenders ten route shells and renders the two ID routes on demand. The browser loads the private snapshot after hydration. The organizer layout redirects nonmembers to discovery. NestJS enforces access on every protected request. The server rejects malformed IDs. The browser checks valid IDs against the authorized snapshot, so a missing record can render the not-found screen after HTTP 200. Overview, Events and Discover keep the event search in the `q` query parameter.
+
+For public discovery, add a visitor-safe catalog endpoint in NestJS before server-rendering listings and event metadata. Keep private bookings, finance and live seat changes out of shared caches.
 
 The API returns the current buyer's unpaid, unexpired holds with their seat labels. Checkout looks up the active hold for the event in the URL. Reloading preserves the server expiry. My tickets links back to unfinished purchases. No order IDs or credentials are placed in the URL.
 
