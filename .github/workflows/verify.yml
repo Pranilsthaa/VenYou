@@ -23,6 +23,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
       - name: Check NestJS
         working-directory: backend
         run: |
@@ -30,7 +33,7 @@ jobs:
           bun run db:check
           bun run lint
           bun run typecheck
-          bun test
+          bun run test
           bun run build
       - name: Check Next.js
         working-directory: front
@@ -39,12 +42,12 @@ jobs:
           bun run lint
           bun run typecheck
           bun run build
-          npx playwright install --with-deps chromium
+          bunx playwright install --with-deps chromium
       - name: Test both services
         run: |
-          bun --prefix backend run db:seed
-          VENUE_DEMO=1 bun --prefix backend run start:prod &
-          bun --prefix front start &
+          (cd backend && bun run db:seed)
+          (cd backend && VENUE_DEMO=1 bun run start:prod) &
+          (cd front && bun run start) &
           curl --retry 40 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4000/api/health
           curl --retry 40 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3000/api/health
-          bun --prefix front run test:e2e
+          (cd front && bun run test:e2e)
