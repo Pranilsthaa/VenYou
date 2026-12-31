@@ -30,8 +30,12 @@ export class WorkspaceController {
   }
 
   @Get("session")
-  session(@CurrentActor() actor: Actor) {
-    return this.workspace.session(actor.staff);
+  async session(@CurrentActor() actor: Actor) {
+    return {
+      ...(await this.workspace.session(actor.staff)),
+      userId: actor.buyer,
+      email: actor.email,
+    };
   }
 
   @Get("events")

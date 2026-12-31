@@ -80,10 +80,32 @@ If system Chromium is unavailable, run npx playwright install chromium from fron
 
 ## Authentication and configuration
 
-Set `VENUE_DEMO=0` for hosted authentication. Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in both `backend/.env` and `front/.env.local` before building. Start the two projects separately with `npm run dev`.
+Set `VENUE_DEMO=0` for hosted authentication. Configure `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `backend/.env` and the matching `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `front/.env.local` before building. Start the two projects separately with `npm run dev`.
 
 - Open [Sign in](http://127.0.0.1:3000/login) or [Create account](http://127.0.0.1:3000/register). The browser sends passwords directly to Supabase. The local demo bypasses authentication.
 - Enable email sign-up and add `http://127.0.0.1:3000/login` and the matching deployed URL to [Supabase’s redirect allow list](https://supabase.com/docs/guides/auth/redirect-urls). When confirmation is required, open the email link in the original browser. Otherwise registration continues with the new session.
 - New accounts have buyer access. NestJS verifies Supabase claims and looks up `members.identity` by Supabase user ID for organizer access. Registration grants no staff role.
 
-Hosted sessions, organization provisioning and object storage still need verification. Do not deploy this build to public users.
+## Become an organizer
+
+Sign up, confirm your email when prompted and sign in. A new account opens Discover as a buyer. Select **Become an organizer** in the sidebar or on Discover to open `/onboarding/organizer`. Enter a name and type, contact details and city. The logo, description, street address and website are optional. Review the details and select **Create organization**.
+
+The owner dashboard opens on the same account. Create a venue before publishing your first event. Discover and My tickets remain available. Members can belong to one organization. The local demo already represents an organizer and cannot create organizations.
+
+Drafts persist in this tab for the current user. Signing out or finishing setup clears the draft. A failed submission checks membership before any new attempt. A second organization cannot be created by resubmitting.
+
+### Migration and testing
+
+Before upgrading an existing database, check for names that will collide under the new unique index. Resolve any duplicates with their owners first. The migration does not rename, merge or delete existing records.
+
+```sql
+SELECT lower(btrim(regexp_replace(name, '[[:space:]]+', ' ', 'g'))) AS normalized,
+       array_agg(id) AS ids
+FROM organizations GROUP BY 1 HAVING count(*) > 1;
+```
+
+Apply migration 0001 with `npm run db:migrate` in backend before starting the new API. Existing members retain organizer access with the STAFF role. Confirm legacy ownership separately before granting OWNER.
+
+The [verification workflow](.github/workflows/verify.yml) runs onboarding against a disposable PostgreSQL instance and a local Supabase protocol fixture. For that suite only, set both Supabase URLs to `http://127.0.0.1:55437` and both publishable key variables to `local-test` before building and starting the two projects. Run the API with `VENUE_DEMO=0` and run `VENUE_AUTH_TEST=1 npm run test:e2e -- organizer.spec.ts` in front. The test owns the fixture port, simulates email confirmation and uses the normal Nest guard. Run `npm run test:e2e -- booking.spec.ts` separately with the demo API. Never use the fixture settings for hosted builds.
+
+Hosted email delivery, session renewal and hosted storage still need verification.

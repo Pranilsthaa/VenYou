@@ -19,7 +19,7 @@ const changes = {
   events: ["events"],
 } as const;
 type Topic = keyof typeof changes;
-type Resource = (typeof changes)[Topic][number] | "session";
+type Resource = (typeof changes)[Topic][number];
 
 export function useResource<T>(
   resource: Resource,

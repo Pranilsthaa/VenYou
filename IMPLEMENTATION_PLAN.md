@@ -52,3 +52,7 @@ Next, verify session renewal, account switching and sign-out with hosted identit
 Replaced the full workspace read with [feature endpoints](architecture.md#http-contract) and targeted invalidation. Added sign-in and registration routes. Verified the Node 24 builds, seven PostgreSQL tests, two browser journeys, per-page request counts and local authentication UI states. See the [verification scope](progress.md#feature-reads-and-account-screens).
 
 Next, check hosted confirmation and session handling, including a new buyer with no membership and a provisioned organizer. Review pagination with representative data and plan visitor-safe public discovery. The removed state endpoint requires coordinated deployment of both projects.
+
+## Organizer onboarding
+
+Implemented buyer onboarding at /onboarding/organizer, transactional owner creation, current profile reads and owner updates. Membership refresh drives navigation, route protection and the empty organizer dashboard. Local verification covers the production apps and a loopback Supabase fixture. See [progress](progress.md) and [handoff](HANDOFF.md) for hosted follow-up.

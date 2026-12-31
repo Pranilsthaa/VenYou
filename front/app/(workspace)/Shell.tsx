@@ -4,6 +4,7 @@ import { signOut } from "@/features/auth/api";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Building2,
   LayoutDashboard,
   LogOut,
   CalendarDays,
@@ -74,8 +75,24 @@ export function Shell({
             </div>
           ),
         )}
+        {!org && !demo && (
+          <div>
+            <Link
+              href="/onboarding/organizer"
+              aria-current={
+                pathname === "/onboarding/organizer" ? "page" : undefined
+              }
+              aria-label="Become an organizer"
+              title="Become an organizer"
+              className={pathname === "/onboarding/organizer" ? "active" : ""}
+            >
+              <Building2 size={18} />
+              <span>Become an organizer</span>
+            </Link>
+          </div>
+        )}
         <footer>
-          <b>{org || "Guest"}</b>
+          <b>{org || "Buyer"}</b>
           <p>{demo ? "Local demo" : "Connected"}</p>
         </footer>
       </aside>
@@ -89,9 +106,11 @@ export function Shell({
           >
             <PanelLeft size={17} />
           </button>
-          {org || "VenueOS"}
+          <span className="workspace-name">{org || "VenueOS"}</span>
           <ChevronRight size={14} />
-          {section?.name ?? "Finance"}
+          {pathname === "/onboarding/organizer"
+            ? "Organizer setup"
+            : (section?.name ?? "Finance")}
           <i />
           <button
             aria-label="Change theme"

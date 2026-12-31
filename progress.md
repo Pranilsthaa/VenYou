@@ -153,3 +153,12 @@ Configured Drizzle Kit to use the application's PGlite data path. On Node 24, tw
 - Local browser checks with simulated Supabase responses covered password mismatch, email confirmation instructions, invalid login, returning to My tickets after login and the nonmember redirect. No hosted account was created or email sent.
 - Node 24 lint, typecheck and production builds passed in both projects. All seven PostgreSQL tests and both production Chromium journeys passed on disposable local databases. The demo purchase produced NPR 400 gross, NPR 100 costs, NPR 300 net and one scanned ticket.
 - Verify hosted registration, actual confirmation delivery, renewal and sign-out with authorized accounts. Measure large catalogs and attendee lists before deciding on pagination. The backend npm lockfile was absent at this checkpoint, so clean backend npm ci remains unverified.
+
+## Organizer onboarding
+
+- [x] Added /onboarding/organizer with a user-scoped tab draft, logo upload, editable review and membership reconciliation after an ambiguous response.
+- [x] Added organization creation, current profile reads, owner edits and session membership. Migration 0001 adds profile fields, normalized unique names and roles without assigning ownership to existing staff.
+- [x] Restored the missing backend npm lockfile. Clean installs, lint, strict typecheck and production builds passed with Node 24 in both projects.
+- [x] Drizzle history check, repeat migration and schema generation passed. All 13 backend tests passed on disposable PostgreSQL 18, including rollback, concurrent ownership, isolation, duplicate names and demo restrictions.
+- [x] Four production Chromium journeys passed. Two used the loopback Supabase fixture for registration, simulated confirmation, login, protected routes, draft recovery, lost submission response, mobile logout, account change and expiry. Two used demo mode for booking, QR admission and live seat holds. The demo profile creation request returned 403.
+- [ ] Check hosted confirmation delivery and session renewal with authorized accounts. Review normalized name collisions before applying 0001 outside the disposable database.
