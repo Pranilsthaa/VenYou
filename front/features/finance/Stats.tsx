@@ -1,27 +1,28 @@
 "use client";
+import { Metrics } from "@/shared/ui";
+import { Banknote, CalendarDays, ScanLine, Ticket } from "lucide-react";
 import { money } from "@/shared/format";
 import { QueryStatus } from "@/shared/queries";
 import { useEvents } from "@/features/events/api";
 import { useOverview } from "./api";
 export function Stats() {
-  const overview = useOverview();
   const events = useEvents(true);
+  const overview = useOverview();
+  if (!events.data || !events.data.length) return null;
   if (!overview.data) return <QueryStatus query={overview} />;
-  if (!events.data) return <QueryStatus query={events} />;
   const { sales, sold, scanned } = overview.data;
   return (
-    <section className="stats">
-      {[
-        ["Gross sales", money(sales)],
-        ["Tickets sold", sold],
-        ["Checked in", scanned],
-        ["Events published", events.data.length],
-      ].map(([k, v]) => (
-        <div key={k}>
-          <p>{k}</p>
-          <strong>{v}</strong>
-        </div>
-      ))}
-    </section>
+    <Metrics
+      items={[
+        { label: "Gross sales", value: money(sales), icon: Banknote },
+        { label: "Tickets sold", value: sold, icon: Ticket },
+        { label: "Checked in", value: scanned, icon: ScanLine },
+        {
+          label: "Published events",
+          value: events.data.length,
+          icon: CalendarDays,
+        },
+      ]}
+    />
   );
 }

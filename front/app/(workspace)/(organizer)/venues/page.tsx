@@ -1,16 +1,11 @@
 import { Venues } from "@/features/venues/Venues";
-import Link from "next/link";
+
+import { PageHeading } from "@/shared/ui";
 export const metadata = { title: "Venues" };
 export default function Page() {
   return (
     <>
-      <div className="row">
-        <h1>Venues</h1>
-        <i />
-        <Link className="primary" href="/venues/new">
-          New venue
-        </Link>
-      </div>
+      <PageHeading title="Venues" href="/venues/new" action="New venue" />
       <Venues />
     </>
   );

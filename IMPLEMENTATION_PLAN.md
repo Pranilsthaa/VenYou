@@ -56,3 +56,11 @@ Next, check hosted confirmation and session handling, including a new buyer with
 ## Organizer onboarding
 
 Implemented buyer onboarding at /onboarding/organizer, transactional owner creation, current profile reads and owner updates. Membership refresh drives navigation, route protection and the empty organizer dashboard. Local verification covers the production apps and a loopback Supabase fixture. See [progress](progress.md) and [handoff](HANDOFF.md) for hosted follow-up.
+
+## Workspace usability
+
+Completed the organizer list, buyer gallery, mobile navigation, onboarding guidance and responsive seat picker. Verified both production builds, 13 backend tests and four browser journeys. See [progress](progress.md#workspace-usability). Follow up with physical-device and screen reader checks.
+
+## Tailwind CSS v4
+
+Completed the frontend styling migration and extracted reusable UI components. See [design conventions](architecture.md#design) and [verification results](progress.md#tailwind-css-v4). Follow up with touch, screen reader and print checks on physical hardware.

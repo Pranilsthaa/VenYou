@@ -1,0 +1,51 @@
+/* The saved coordinates use the same padded surface as the Konva stage. */
+.map {
+  position: relative;
+  width: 640px;
+  height: 440px;
+  text-align: center;
+  padding-top: 12px;
+  color: var(--color-muted);
+}
+.map button {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  font-size: 11px;
+  padding: 0;
+  border-radius: 6px;
+}
+.seat-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+  gap: 8px;
+  padding: 12px;
+  max-height: 380px;
+  overflow: auto;
+}
+.seat-list button {
+  padding-inline: 0;
+  min-height: 44px;
+}
+:is(.map, .seat-list) button:disabled:not([aria-pressed="true"]) {
+  background: var(--color-line);
+  text-decoration: line-through;
+}
+
+.seat-canvas {
+  margin-block: 22px;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  background: var(--color-canvas);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+}
+.seat-canvas > div {
+  margin-inline: auto;
+}
+@media (max-width: 650px) {
+  .seat-canvas {
+    margin-inline: -12px;
+  }
+}

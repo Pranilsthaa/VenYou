@@ -14,7 +14,9 @@ import {
   type Field,
   type Details,
 } from "./draft";
-import styles from "./setup.module.css";
+import { Button } from "@/shared/ui";
+const fields =
+  "grid min-w-0 gap-2 max-[621px]:gap-1.25 [&_input]:w-full [&_label_span]:font-normal [&_label_span]:text-muted";
 
 const steps = ["Organization", "Contact", "Review"];
 const labels = {
@@ -124,8 +126,8 @@ function Setup({ id, email }: { id: string; email: string | null }) {
       ) => update(key, e.target.value),
     };
     return (
-      <div className={styles.field}>
-        <label htmlFor={key}>
+      <div className={fields}>
+        <label className="block" htmlFor={key}>
           {labels[key]}
           {options.optional && <span> (optional)</span>}
         </label>
@@ -138,6 +140,7 @@ function Setup({ id, email }: { id: string; email: string | null }) {
           </select>
         ) : key === "description" ? (
           <textarea
+            className="resize-y max-[621px]:h-19"
             {...props}
             rows={3}
             maxLength={500}
@@ -148,6 +151,11 @@ function Setup({ id, email }: { id: string; email: string | null }) {
             {...props}
             type={options.type}
             autoComplete={options.autoComplete}
+            spellCheck={
+              options.type === "email" || options.type === "url"
+                ? false
+                : undefined
+            }
             maxLength={options.max ?? 100}
             placeholder={options.placeholder}
           />
@@ -161,22 +169,37 @@ function Setup({ id, email }: { id: string; email: string | null }) {
     );
   }
   return (
-    <div className={styles.setup}>
-      <ol aria-label="Setup progress">
+    <div className="mx-auto my-2 max-w-[636px]">
+      <ol
+        className="mb-6.5 flex items-center gap-3.5 max-[621px]:mb-4.5 max-[621px]:gap-1.5"
+        aria-label="Setup progress"
+      >
         {steps.map((name, i) => (
           <li
             key={name}
+            className="group flex items-center gap-2.25 text-caption font-[580] text-muted not-last:flex-1 not-last:after:ml-1.5 not-last:after:h-px not-last:after:flex-1 not-last:after:bg-line aria-[current=step]:text-accent data-[done=true]:text-accent max-[621px]:gap-1 max-[621px]:text-[11px]"
             aria-current={i === step ? "step" : undefined}
             data-done={i < step}
           >
-            <b>{i < step ? <Check size={16} /> : i + 1}</b>
+            <b className="grid size-7.5 shrink-0 place-items-center rounded-full border border-line bg-surface group-aria-[current=step]:border-action group-aria-[current=step]:bg-action group-aria-[current=step]:text-white group-data-[done=true]:border-transparent group-data-[done=true]:bg-soft max-[621px]:size-5.5">
+              {i < step ? <Check size={16} /> : i + 1}
+            </b>
             {name}
           </li>
         ))}
       </ol>
-      <form noValidate onSubmit={submit} aria-busy={locked}>
+      <form
+        className="panel grid grid-cols-1 items-start gap-5.5 p-8 max-[621px]:gap-3.5 max-[621px]:px-4 max-[621px]:py-4.5 [&_img]:size-12 [&_img]:rounded-lg [&_img]:object-contain"
+        noValidate
+        onSubmit={submit}
+        aria-busy={locked}
+      >
         <div>
-          <h1 ref={heading} tabIndex={-1}>
+          <h1
+            className="text-[25px] outline-none max-[621px]:text-[21px]"
+            ref={heading}
+            tabIndex={-1}
+          >
             {
               [
                 "Create your organization",
@@ -185,11 +208,11 @@ function Setup({ id, email }: { id: string; email: string | null }) {
               ][step]
             }
           </h1>
-          <p>
+          <p className="mt-2 max-[621px]:text-caption">
             {
               [
-                "Set up your event workspace. You’ll keep your tickets and buyer account.",
-                "Where is your organization based, and how can people reach you?",
+                "Your tickets stay on this account. You can add a venue after setup.",
+                "Enter your organization’s contact details and home city.",
                 "You’ll be the owner. You can belong to one organization at a time.",
               ][step]
             }
@@ -203,8 +226,11 @@ function Setup({ id, email }: { id: string; email: string | null }) {
             })}
             {field("type")}
             {field("description", { optional: true })}
-            <div className={styles.field}>
-              <label htmlFor={values.logo ? undefined : "logo"}>
+            <div className={fields}>
+              <label
+                className="block"
+                htmlFor={values.logo ? undefined : "logo"}
+              >
                 Logo <span>(optional)</span>
               </label>
               <div className="row">
@@ -212,6 +238,8 @@ function Setup({ id, email }: { id: string; email: string | null }) {
                   <img
                     src={"data:image/jpeg;base64," + values.logo}
                     alt="Organization logo"
+                    width={48}
+                    height={48}
                   />
                 ) : (
                   <ImagePlus aria-hidden size={24} />
@@ -219,6 +247,7 @@ function Setup({ id, email }: { id: string; email: string | null }) {
                 {!values.logo && (
                   <input
                     id="logo"
+                    className="flex-1 border-none px-0 py-1.25 text-xs"
                     type="file"
                     accept="image/*"
                     disabled={busy}
@@ -241,13 +270,13 @@ function Setup({ id, email }: { id: string; email: string | null }) {
                   />
                 )}
                 {values.logo && (
-                  <button
+                  <Button
                     type="button"
                     disabled={busy}
                     onClick={() => update("logo", "")}
                   >
                     Remove
-                  </button>
+                  </Button>
                 )}
               </div>
               {errors.logo && <span role="alert">{errors.logo}</span>}
@@ -261,7 +290,7 @@ function Setup({ id, email }: { id: string; email: string | null }) {
               autoComplete: "email",
               max: 254,
             })}
-            <div className={styles.pair}>
+            <div className="grid gap-4 min-[621px]:grid-cols-2">
               {field("phone", {
                 type: "tel",
                 placeholder: "+977 9812345678",
@@ -288,32 +317,39 @@ function Setup({ id, email }: { id: string; email: string | null }) {
         )}
         {step === 2 &&
           groups.map((group, i) => (
-            <div className={styles.review} key={i}>
+            <div className="border-t border-line pt-5" key={i}>
               <div className="row">
                 {i === 0 && values.logo && (
                   <img
                     src={"data:image/jpeg;base64," + values.logo}
                     alt="Organization logo"
+                    width={48}
+                    height={48}
                   />
                 )}
-                <h2>{steps[i]}</h2>
-                <i />
-                <button
+                <h2 className="text-[17px]">{steps[i]}</h2>
+                <span className="flex-1" />
+                <Button
                   type="button"
                   disabled={locked}
                   aria-label={"Edit " + steps[i]}
                   onClick={() => go(i)}
                 >
                   Edit
-                </button>
+                </Button>
               </div>
-              <dl>
+              <dl className="mt-3.5 grid gap-3">
                 {group.map(
                   (key) =>
                     values[key].trim() && (
-                      <div key={key}>
-                        <dt>{labels[key]}</dt>
-                        <dd>{values[key].trim().replace(/\s+/g, " ")}</dd>
+                      <div
+                        key={key}
+                        className="grid gap-1 min-[621px]:grid-cols-[36%_1fr] min-[621px]:gap-2.5"
+                      >
+                        <dt className="text-muted">{labels[key]}</dt>
+                        <dd className="wrap-anywhere">
+                          {values[key].trim().replace(/\s+/g, " ")}
+                        </dd>
                       </div>
                     ),
                 )}
@@ -326,22 +362,30 @@ function Setup({ id, email }: { id: string; email: string | null }) {
           </p>
         )}
         {create.error && <p role="alert">{create.error.message}</p>}
-        <div className={styles.actions}>
+        <div className="flex items-center border-t border-line pt-5 max-[621px]:pt-3.5">
           {step > 0 && (
-            <button
+            <Button
               type="button"
               disabled={locked}
               onClick={() => go(step - 1)}
             >
               <ArrowLeft size={16} />
               Back
-            </button>
+            </Button>
           )}
-          <i />
-          <button
+          <span className="flex-1" />
+          {saved &&
+            !locked &&
+            Object.values(values).some((value) => value && value !== email) && (
+              <span className="mr-4 text-xs text-muted max-[621px]:hidden">
+                Draft saved in this tab
+              </span>
+            )}
+          <Button
             key={step}
             type="submit"
-            className="primary"
+            primary
+            className="text-caption max-[621px]:px-2.5"
             disabled={locked}
           >
             {busy
@@ -352,7 +396,7 @@ function Setup({ id, email }: { id: string; email: string | null }) {
                   ? "Create organization"
                   : "Continue"}
             {step < 2 && <ArrowRight size={16} />}
-          </button>
+          </Button>
         </div>
       </form>
     </div>

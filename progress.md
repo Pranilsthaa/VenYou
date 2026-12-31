@@ -162,3 +162,17 @@ Configured Drizzle Kit to use the application's PGlite data path. On Node 24, tw
 - [x] Drizzle history check, repeat migration and schema generation passed. All 13 backend tests passed on disposable PostgreSQL 18, including rollback, concurrent ownership, isolation, duplicate names and demo restrictions.
 - [x] Four production Chromium journeys passed. Two used the loopback Supabase fixture for registration, simulated confirmation, login, protected routes, draft recovery, lost submission response, mobile logout, account change and expiry. Two used demo mode for booking, QR admission and live seat holds. The demo profile creation request returned 403.
 - [ ] Check hosted confirmation delivery and session renewal with authorized accounts. Review normalized name collisions before applying 0001 outside the disposable database.
+
+## Workspace usability
+
+- Updated the organizer overview, event search and date filters, mobile navigation, publishing, finance and admission forms. The first-event prompt now accounts for venues already created. Discover keeps its poster gallery.
+- Verified the map and seat list share the same selection. Checked mobile navigation, dark theme persistence, search and date filtering in Chromium. Reviewed organizer setup at 320 pixels and the booking flow at 390 pixels. Updated the README dashboard screenshot.
+- Node 24 lint, typecheck and production builds passed in both projects. All 13 backend tests and four existing production Chromium journeys passed against disposable local PostgreSQL and the loopback auth fixture.
+- Touch behavior on physical devices, screen reader coverage and hosted authentication remain unverified.
+
+## Tailwind CSS v4
+
+- Migrated the frontend to Tailwind CSS 4.3.5 with the Turbopack loader. Shared controls, page headings, empty states and metrics use centralized theme tokens. The seating coordinates, authentication artwork and print rules retain custom CSS.
+- Verified a clean frontend npm install, Node 24 lint, typecheck and production builds for both projects, all 13 PostgreSQL tests and four production Chromium journeys. Authentication checks used the local fixture.
+- Compared the dashboard, event list, discovery, finance, venue editor, seat selection, account screens and onboarding across desktop, tablet and mobile viewport sizes. Fixed the event row alignment at 320 pixels and updated the README screenshot.
+- Remaining checks include real touch devices, screen readers and physical ticket printing.

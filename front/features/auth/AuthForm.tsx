@@ -22,6 +22,11 @@ function enter(next: string) {
   window.location.replace(destination);
 }
 
+const fieldClass =
+  "flex items-center rounded-[10px] border border-line pr-1 pl-3.75 text-muted shadow-panel focus-within:border-action focus-within:ring-3 focus-within:ring-soft";
+const inputClass =
+  "h-12.5 flex-1 border-0 bg-transparent px-3 py-0 text-base! outline-none placeholder:text-sm";
+
 function Password({
   confirm = false,
   creating,
@@ -33,10 +38,16 @@ function Password({
   const label = confirm ? "Confirm password" : "Password";
   return (
     <div>
-      <label htmlFor={confirm ? "confirm" : "password"}>{label}</label>
-      <div className="auth-field">
+      <label
+        className="mb-2.25 block text-sm font-[570]"
+        htmlFor={confirm ? "confirm" : "password"}
+      >
+        {label}
+      </label>
+      <div className={fieldClass}>
         <LockKeyhole aria-hidden size={18} />
         <input
+          className={inputClass}
           id={confirm ? "confirm" : "password"}
           name={confirm ? "confirm" : "password"}
           type={visible ? "text" : "password"}
@@ -52,6 +63,7 @@ function Password({
           autoComplete={creating ? "new-password" : "current-password"}
         />
         <button
+          className="grid size-10.5 place-items-center rounded-lg hover:bg-soft hover:text-accent"
           type="button"
           aria-label={
             (visible ? "Hide " : "Show ") +
@@ -106,6 +118,7 @@ export function AuthForm({
     const email = String(form.get("email")).trim();
     const password = String(form.get("password"));
     if (creating && password !== form.get("confirm")) {
+      event.currentTarget.querySelector<HTMLInputElement>("#confirm")?.focus();
       setError("Passwords don’t match. Enter the same password twice.");
       return;
     }
@@ -133,9 +146,9 @@ export function AuthForm({
   if (confirmation)
     return (
       <>
-        <MailCheck size={40} aria-hidden />
+        <MailCheck className="mb-5.5 text-accent" size={40} aria-hidden />
         <h1>Check your email</h1>
-        <p>
+        <p className="mt-3 mb-5 text-[15px]">
           Look for a confirmation link at {confirmation}. Open it in this
           browser to finish signing up.
         </p>
@@ -146,20 +159,29 @@ export function AuthForm({
   return (
     <>
       <h1>{creating ? "Create your account" : "Welcome back"}</h1>
-      <p>
+      <p className="mt-3 text-[15px] leading-[1.55]">
         {creating
           ? "Discover events and keep your tickets in one place."
           : "Sign in to manage your events and tickets."}
       </p>
-      <form method="post" onSubmit={submit}>
+      <form
+        className="mt-6.5 mb-5 grid grid-cols-1 gap-4 min-[801px]:mt-8.5 min-[801px]:mb-6 min-[801px]:gap-5.5"
+        aria-busy={pending}
+        method="post"
+        onSubmit={submit}
+      >
         <div>
-          <label htmlFor="email">Email address</label>
-          <div className="auth-field">
+          <label className="mb-2.25 block text-sm font-[570]" htmlFor="email">
+            Email address
+          </label>
+          <div className={fieldClass}>
             <Mail size={18} aria-hidden />
             <input
+              className={inputClass}
               type="email"
               id="email"
               name="email"
+              spellCheck={false}
               placeholder="you@example.com"
               required
               autoComplete="username"
@@ -169,7 +191,11 @@ export function AuthForm({
         <Password creating={creating} />
         {creating && <Password creating confirm />}
         {error && <p role="alert">{error}</p>}
-        <button type="submit" className="primary" disabled={pending}>
+        <button
+          type="submit"
+          className="mt-1.5 inline-flex min-h-12.5 items-center justify-center gap-3 rounded-[10px] bg-action text-[15px] font-semibold text-surface enabled:hover:bg-action-hover"
+          disabled={pending}
+        >
           {pending
             ? creating
               ? "Creating account…"
@@ -180,7 +206,7 @@ export function AuthForm({
           <ArrowRight size={18} aria-hidden />
         </button>
       </form>
-      <p>
+      <p className="text-center">
         {creating ? "Already have an account?" : "Don’t have an account?"}{" "}
         {creating ? (
           <Link href={{ pathname: "/login", query }}>Sign in</Link>

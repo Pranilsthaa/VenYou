@@ -1,5 +1,8 @@
 "use client";
+import { Button, EmptyState } from "@/shared/ui";
 import { cover } from "@/shared/media";
+import { useState } from "react";
+import { CalendarDays } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { QueryStatus, useWorkspaceMutation } from "@/shared/queries";
 import Link from "next/link";
@@ -22,6 +25,7 @@ async function publish(form: FormData) {
 }
 
 export function PublishEvent() {
+  const [general, setGeneral] = useState(false);
   const query = useVenues();
   const publication = useWorkspaceMutation("events", publish);
   const router = useRouter();
@@ -29,19 +33,20 @@ export function PublishEvent() {
   const venues = query.data;
   if (!venues.length)
     return (
-      <p>
-        <Link href="/venues/new">Create a venue</Link> before publishing an
-        event.
-      </p>
+      <EmptyState
+        icon={CalendarDays}
+        title="Create a venue first"
+        description="Start with a venue to set capacity and seating."
+      >
+        <Link className="btn btn-primary" href="/venues/new">
+          Create a venue
+        </Link>
+      </EmptyState>
     );
   return (
-    <section>
-      <p>
-        Publishing snapshots the current venue layout. Future edits apply to new
-        events only.
-      </p>
-      {publication.error && <p role="alert">{publication.error.message}</p>}
+    <section className="panel max-w-185 p-[clamp(18px,2.7vw,36px)]">
       <form
+        className="grid grid-cols-1 items-start gap-5.5 min-[601px]:grid-cols-2"
         onSubmit={(e) => {
           e.preventDefault();
           publication.mutate(new FormData(e.currentTarget), {
@@ -49,9 +54,22 @@ export function PublishEvent() {
           });
         }}
       >
-        <label>
+        <div className="col-span-full">
+          <h2>Event details</h2>
+          <p className="mt-1.5 text-caption">
+            Guests will see these details in Discover and on their tickets.
+          </p>
+        </div>
+        <label className="col-span-full">
           Event title
-          <input name="title" required />
+          <input
+            name="title"
+            placeholder="Event name…"
+            required
+            minLength={2}
+            maxLength={90}
+            autoComplete="off"
+          />
         </label>
         <label>
           Venue
@@ -67,21 +85,68 @@ export function PublishEvent() {
           Starts in Nepal
           <input type="datetime-local" name="starts" required />
         </label>
-        <label>
+        <label className="col-span-full">
           Cover image
-          <input type="file" name="cover" accept="image/*" />
+          <input
+            type="file"
+            name="cover"
+            accept="image/*"
+            aria-describedby="cover-hint"
+          />
         </label>
-        <label>
-          General admission
-          <input name="general" type="checkbox" />
-        </label>
+        <p className="col-span-full -mt-3.75 text-caption" id="cover-hint">
+          Optional. Use a landscape image up to 8 MB or keep the default
+          artwork.
+        </p>
+        <div className="col-span-full border-t border-line pt-5.5">
+          <h2>Ticketing</h2>
+          <p className="mt-1.5 text-caption">
+            Publishing saves a copy of the current seating layout.
+          </p>
+        </div>
         <label>
           Price (NPR)
-          <input type="number" min="1" name="price" required />
+          <input
+            type="number"
+            min="1"
+            name="price"
+            inputMode="numeric"
+            placeholder="e.g. 500"
+            required
+          />
         </label>
-        <button className="primary" disabled={publication.isPending}>
-          Publish event
-        </button>
+        <div className="self-center">
+          <label className="flex min-h-6 cursor-pointer items-center">
+            <input
+              name="general"
+              type="checkbox"
+              checked={general}
+              onChange={(event) => setGeneral(event.target.checked)}
+            />
+            General admission
+          </label>
+          <p className="mt-1.5 text-caption">
+            {general
+              ? "Guests choose how many tickets to buy."
+              : "Guests choose their own seats."}
+          </p>
+        </div>
+        {publication.error && (
+          <p className="col-span-full" role="alert">
+            {publication.error.message}
+          </p>
+        )}
+        <div className="col-span-full flex items-center justify-end gap-6 border-t border-line pt-5.5 max-[601px]:justify-between">
+          <Link
+            className="text-muted hover:text-accent hover:underline"
+            href="/events"
+          >
+            Cancel
+          </Link>
+          <Button primary disabled={publication.isPending}>
+            {publication.isPending ? "Publishing…" : "Publish event"}
+          </Button>
+        </div>
       </form>
     </section>
   );

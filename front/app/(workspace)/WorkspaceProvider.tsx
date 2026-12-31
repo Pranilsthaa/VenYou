@@ -105,7 +105,13 @@ function ConnectedWorkspace({
 
   return (
     <Shell org={org} demo={demo}>
-      <main>{children}</main>
+      <main
+        id="content"
+        tabIndex={-1}
+        className="px-(--gutter) pt-6 pb-[calc(100px+env(safe-area-inset-bottom))] outline-none desk:pt-9 desk:pb-16 [&>h1]:mb-5 desk:[&>h1]:mb-6.5"
+      >
+        {children}
+      </main>
     </Shell>
   );
 }

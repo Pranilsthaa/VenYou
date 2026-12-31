@@ -1,13 +1,23 @@
 import type { Listing } from "@/shared/models";
-export function Poster({ show }: { show: Listing }) {
+export function Poster({
+  show,
+  compact = false,
+}: {
+  show: Listing;
+  compact?: boolean;
+}) {
+  const className = compact
+    ? "poster h-13.5 w-18.5 shrink-0 rounded-[7px] object-cover max-wide:h-11.5 max-wide:w-14 max-phone:h-13 max-phone:w-13.5"
+    : "poster aspect-320/164 h-auto w-full object-cover";
   if (show.cover)
     return (
       <img
-        className="poster"
+        className={className}
+        width={320}
+        height={164}
         loading="lazy"
         decoding="async"
         alt=""
-        style={{ aspectRatio: "320/164", objectFit: "cover" }}
         src={"/api/cover/" + show.id}
       />
     );
@@ -22,8 +32,9 @@ export function Poster({ show }: { show: Listing }) {
   const [bg, ink] = colors[(show.id - 1) % 6];
   return (
     <svg
-      className="poster"
-      viewBox="0 0 320 164"
+      className={className}
+      viewBox={compact ? "64 0 232 164" : "0 0 320 164"}
+      preserveAspectRatio="xMidYMid slice"
       style={{ background: bg, color: ink }}
       aria-hidden
     >
@@ -69,15 +80,17 @@ export function Poster({ show }: { show: Listing }) {
           />
         ))
       )}
-      <text x="16" y="32" fontSize="20" fontWeight="700" fill={ink}>
-        {new Date(show.starts)
-          .toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "short",
-            timeZone: "Asia/Kathmandu",
-          })
-          .toUpperCase()}
-      </text>
+      {!compact && (
+        <text x="16" y="32" fontSize="20" fontWeight="700" fill={ink}>
+          {new Date(show.starts)
+            .toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              timeZone: "Asia/Kathmandu",
+            })
+            .toUpperCase()}
+        </text>
+      )}
     </svg>
   );
 }

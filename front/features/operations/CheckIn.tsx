@@ -1,53 +1,61 @@
 "use client";
+import { Button } from "@/shared/ui";
 import { useWorkspaceMutation } from "@/shared/queries";
 import { decode } from "@/shared/media";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { CircleCheck, ScanLine } from "lucide-react";
 import { scanTicket } from "./api";
+
 export function CheckIn() {
   const scan = useWorkspaceMutation("admission", scanTicket);
   const [decoding, setDecoding] = useState(false);
   const [error, warn] = useState("");
+  const field = useRef<HTMLInputElement>(null);
+  const pending = decoding || scan.isPending;
   return (
-    <section>
-      {scan.data && (
-        <p role="status">
-          Admitted · {scan.data.title} · {scan.data.label}
-        </p>
-      )}
-      {(error || scan.error) && (
-        <p role="alert">{error || scan.error?.message}</p>
-      )}
+    <section className="panel max-w-[550px] p-[clamp(18px,2.7vw,36px)]">
+      <h2>Admit a guest</h2>
+      <p className="mt-1.5 text-caption">
+        Read the QR code from a photo or enter the code printed on the ticket.
+      </p>
       <form
+        className="mt-6 grid grid-cols-1 gap-5.5"
+        aria-busy={pending}
         onSubmit={(e) => {
           e.preventDefault();
-          const f = e.currentTarget;
+          if (pending) return;
+          const form = e.currentTarget;
           warn("");
-          scan.mutate(String(new FormData(f).get("code")).trim(), {
-            onSuccess: () => f.reset(),
+          scan.mutate(String(new FormData(form).get("code")).trim(), {
+            onSuccess: () => form.reset(),
+            onSettled: () =>
+              requestAnimationFrame(() => field.current?.focus()),
           });
         }}
       >
-        <label>
+        <label className="cursor-pointer justify-items-center gap-2.5 rounded-xl border border-dashed border-control bg-canvas px-3.5 py-6.5 text-center hover:border-accent">
+          <ScanLine className="text-accent" size={30} aria-hidden />
           QR photo
           <input
+            className="w-57.5 border-0 bg-transparent p-0"
             type="file"
-            disabled={decoding || scan.isPending}
+            name="photo"
+            disabled={pending}
             accept="image/*"
             capture="environment"
             onChange={async (e) => {
               const file = e.target.files?.[0];
-              const field = e.target.form?.elements.namedItem(
-                "code",
-              ) as HTMLInputElement;
-              field.value = "";
+              if (!file || !field.current) return;
+              field.current.value = "";
+              e.target.value = "";
               scan.reset();
-              if (!file) return;
+              warn("");
               setDecoding(true);
               try {
-                field.value = await decode(file);
-                warn("");
-              } catch (e) {
-                warn((e as Error).message);
+                const code = await decode(file);
+                if (field.current) field.current.value = code;
+              } catch (error) {
+                warn((error as Error).message);
               } finally {
                 setDecoding(false);
               }
@@ -57,15 +65,35 @@ export function CheckIn() {
         <label>
           Ticket code
           <input
-            disabled={decoding || scan.isPending}
+            ref={field}
+            disabled={pending}
             name="code"
-            placeholder="Scan or paste ticket code"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="Paste or enter ticket code…"
             required
+            onChange={() => {
+              warn("");
+              if (scan.data || scan.error) scan.reset();
+            }}
           />
         </label>
-        <button className="primary" disabled={decoding || scan.isPending}>
-          Admit guest
-        </button>
+        {scan.data && (
+          <p role="status" className="flex items-center gap-2.5 font-semibold">
+            <CircleCheck aria-hidden size={18} />
+            Admitted · {scan.data.title} · {scan.data.label}
+          </p>
+        )}
+        {(error || scan.error) && (
+          <p role="alert">{error || scan.error?.message}</p>
+        )}
+        <Button primary disabled={pending}>
+          {decoding
+            ? "Reading photo…"
+            : scan.isPending
+              ? "Checking ticket…"
+              : "Admit guest"}
+        </Button>
       </form>
     </section>
   );

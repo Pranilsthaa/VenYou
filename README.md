@@ -33,16 +33,16 @@ npm ci
 npm run dev
 ```
 
-Next.js uses Turbopack for development and production builds. It serves port 3000 and proxies /api to NestJS on port 4000. Wait for GET /api/health to return {"ready":true}. The demo starts both on loopback. The demo requires local PostgreSQL. The seed command migrates and adds two organizations and six venues. Startup checks the schema without changing data.
+Next.js uses Turbopack for development and production builds. Both scripts compile [Tailwind CSS v4](architecture.md#design) automatically. It serves port 3000 and proxies /api to NestJS on port 4000. Wait for GET /api/health to return {"ready":true}. The demo starts both on loopback. The demo requires local PostgreSQL. The seed command migrates and adds two organizations and six venues. Startup checks the schema without changing data.
 
 **Keep demo mode private.** Each visitor gets organizer permissions in Valley Collective. Simulated payments move no money. Use fictional addresses. A local HTTP-only cookie identifies a buyer and their tickets for 30 days. Clearing the cookie loses access.
 
 1. Open Venues, generate a grid, adjust seats and save. Publish an event using the saved venue. Dates use Nepal time and prices use NPR.
-2. Open Finance & promotions from Overview to record costs and create discounts.
-3. Use Discover to reserve seats or general admission. Confirm the discounted total and simulate payment within ten minutes.
+2. Open Finance & promotions from the sidebar to record costs and create discounts. On mobile, open More first.
+3. Use Discover to reserve seats or general admission. For assigned seats, you can zoom in or switch to Seat list. Confirm the discounted total and simulate payment within ten minutes.
 4. Open My tickets and print a pass. Check-in accepts a QR photo or the copied ticket code. Only the organizer for that event can admit a guest.
 
-Each workspace screen has a [direct URL](architecture.md#frontend-routes). Open `/discover` to browse events or use `/discover?q=Afterglow` for a filtered view. Visit `/tickets` to resume a hold before it expires. Use the same browser profile or signed-in account.
+Each workspace screen has a [direct URL](architecture.md#frontend-routes). Open `/discover` to browse events or use `/discover?q=Afterglow&when=upcoming` for a filtered view. Press Ctrl+K or ⌘K to focus event search. Visit `/tickets` to resume a hold before it expires. Use the same browser profile or signed-in account.
 
 The Next.js shell loads session details first. Each screen requests its own data through the [feature endpoints](architecture.md#http-contract). [Client data flow](architecture.md#client-data-flow) describes the shared Axios client, feature APIs and TanStack Query refresh policy.
 

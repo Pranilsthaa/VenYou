@@ -45,6 +45,7 @@ export function QueryStatus({ query }: { query: UseQueryResult<unknown> }) {
       <p role="alert">
         {query.isPaused ? "You’re offline." : query.error?.message}
         <button
+          className="btn ml-2"
           disabled={query.isFetching}
           onClick={() => void query.refetch()}
         >

@@ -47,7 +47,7 @@ The URL selects the page. Workspace pages live in `front/app/(workspace)`. The s
 | Buyer onboarding | `/onboarding/organizer` |
 | Box office | `/discover`, `/discover/[id]`, `/tickets` |
 
-Next.js prerenders workspace shells and renders the two ID routes and both authentication pages on demand. The browser loads private data after hydration. NestJS enforces authorization on every protected request. The organizer layout sends nonmembers to discovery. Malformed IDs are rejected on the server. Unknown records return API 404 and display the route’s missing-page UI. The initial page response can still be HTTP 200. Overview, Events and Discover keep the event search in the `q` query parameter.
+Next.js prerenders workspace shells and renders the two ID routes and both authentication pages on demand. The browser loads private data after hydration. NestJS enforces authorization on every protected request. The organizer layout sends nonmembers to discovery. Malformed IDs are rejected on the server. Unknown records return API 404 and display the route’s missing-page UI. The initial page response can still be HTTP 200. Overview, Events and Discover use `q` for search and `when` for upcoming or past events. Attendees uses `event` for the event title filter.
 
 For public discovery, add a visitor-safe catalog endpoint in NestJS before server-rendering listings and event metadata. Keep private bookings, finance and live seat changes out of shared caches.
 
@@ -113,4 +113,10 @@ The workspace provider handles authentication and safe sign-in redirects. The on
 
 ## Design
 
-Inter Variable is served locally. front/app/style.css defines light and dark surface, border, foreground, muted text and violet accent tokens. The desktop rail collapses to icons and becomes bottom navigation at 760px. Event cards use generated SVG prints unless a cover was uploaded. The Konva editor and seat picker share a 600 by 400 coordinate space. Input dates use Nepal time.
+Tailwind CSS v4 runs through `@tailwindcss/turbopack` in [next.config.mjs](front/next.config.mjs). [style.css](front/app/style.css) imports Tailwind, scans `app`, `features` and `shared`, and defines the theme, base controls and print rules. Inter Variable is served locally. Use semantic utilities such as `bg-surface`, `text-ink`, `text-muted` and `border-line` so changes work in both themes.
+
+[Shared UI](front/shared/ui.tsx) provides buttons, page headings, empty states and metric groups. Navigation links use the same button styles when appropriate. Keep complete utility names in source so Tailwind can discover them. The sign-in ticket artwork and seat positioning retain dedicated CSS. Dynamic coordinates and zoom use inline styles.
+
+The workspace uses the system color preference until the user picks a theme. The desktop sidebar collapses to icons. At 760px, bottom navigation keeps frequent tasks visible and groups the remaining organizer links under More.
+
+Overview and Events show comparable rows. Discover uses cover art or generated SVG prints. The Konva editor and seat picker share a 600 by 400 coordinate space with a 20-pixel margin. `useSeatMap` adjusts the display scale without changing saved coordinates. The alternative list uses the same selected labels and availability as the map. Dates use Nepal time.
