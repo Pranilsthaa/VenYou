@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="none">
+  <defs>
+    <pattern id="stars" width="341" height="224" patternUnits="userSpaceOnUse">
+      <path stroke="#fff" stroke-linecap="round" stroke-width="1.6" opacity=".8" d="M16 50h0m17 83h0m67-66h0m83-54h0m9 140h0M48 14h0M147 116h0M209 85h0M306 174h0M242 196h0M298 88h0"/>
+      <path stroke="#fde6ff" stroke-linecap="round" stroke-width="1" opacity=".7" d="M68 49h0M109 112h0M73 181h0M319 27h0M214 143h0M156 201h0M260 20h0M247 74h0M304 168h0M17 193h0M120 41h0M199 182h0M294 103h0"/>
+    </pattern>
+    <path id="spark" fill="#fff7ca" d="M0-9Q.6-.5 7 0Q.6.5 0 9Q-.6.5-7 0Q-.6-.5 0-9"/>
+    <linearGradient id="trail" x2="1" y2="0"><stop stop-color="#ffe6d9" stop-opacity=".82"/><stop offset="1" stop-color="#ffe6d9" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1600" height="472" fill="url(#stars)"/>
+  <g opacity=".9">
+    <use href="#spark" x="247" y="250"/><use href="#spark" x="1163" y="117"/>
+    <use href="#spark" transform="translate(1310 311) scale(.75)"/><use href="#spark" transform="translate(529 128) scale(.57)"/>
+    <use href="#spark" transform="translate(455 396) scale(.7)"/><use href="#spark" transform="translate(1428 172) scale(.55)"/>
+    <use href="#spark" transform="translate(1044 410) scale(.58)"/>
+    <path d="M1220 189L1460 86L1222 191Z M290 330L410 272L292 331Z" fill="url(#trail)"/>
+  </g>
+  <g fill="#ffbdab" opacity=".32">
+    <path d="M0 329L82 340L107 339L193 362H0ZM0 367L230 381H0ZM1600 286L1476 301L1450 299L1348 320H1600ZM1600 324L1368 339H1600Z"/>
+    <path d="M215 452L340 449L375 446L458 463L585 471L361 474ZM1590 417L1242 433L1178 445L1010 455L1550 454ZM361 504L492 499L674 510L512 511Z"/>
+  </g>
+</svg>

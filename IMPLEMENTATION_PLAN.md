@@ -64,3 +64,11 @@ Completed the organizer list, buyer gallery, mobile navigation, onboarding guida
 ## Tailwind CSS v4
 
 Completed the frontend styling migration and extracted reusable UI components. See [design conventions](architecture.md#design) and [verification results](progress.md#tailwind-css-v4). Follow up with touch, screen reader and print checks on physical hardware.
+
+## Public landing page
+
+Shipped the shared landing view at `/` for signed-out visitors and `/welcome` for all visitors. Verified navigation and parallax locally, including reduced motion, and reran both application builds and all existing tests. See the [landing checkpoint](progress.md#public-landing-page). Public event listings remain a separate task requiring a visitor-safe NestJS read.
+
+## Landing page Tailwind migration
+
+Moved the landing layout and controls to Tailwind, leaving the parallax effects in a hero-specific module. Verified the production screens against four baseline captures and reran all existing suites. See [progress](progress.md#landing-page-tailwind-migration) for scope and remaining device checks.

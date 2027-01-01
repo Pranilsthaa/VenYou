@@ -30,7 +30,7 @@ For checkout, follow `front/features/booking/Checkout.tsx` through `reserveSeats
 
 The [Axios instance](front/shared/api/apiInstance.ts) sends requests through the same-origin `/api` proxy with a 15-second timeout. It reads the current Supabase token on each request. The browser supplies the local demo cookie automatically. HTTP errors carry a status so the UI can distinguish an expired session from a failed connection.
 
-The [workspace provider](front/app/(workspace)/WorkspaceProvider.tsx) owns one in-memory TanStack Query client. A small `GET /api/session` request establishes the demo buyer cookie and returns the verified buyer ID, email, demo flag and optional membership. Individual screens call their feature hooks. The cache key includes the resource and URL so organizer listings and discovery stay separate. A 401 navigates to sign-in with the original path and query. Signing out or switching accounts leaves the current workspace and its cache.
+The [workspace provider](front/app/(workspace)/WorkspaceProvider.tsx) owns one in-memory TanStack Query client. A small `GET /api/session` request establishes the demo buyer cookie and returns the verified buyer ID, email, demo flag and optional membership. Individual screens call their feature hooks. The cache key includes the resource and URL so organizer listings and discovery stay separate. On protected pages, a 401 navigates to sign-in with the original path and query. At `/`, a missing session keeps the public landing page visible. Signing out or switching accounts leaves the current workspace and its cache.
 
 [Query policies](front/shared/queries.tsx) allow one retry after network and server errors. Only checkout and My tickets poll every 15 seconds while visible because seat holds can expire without a write. Other reads stay fresh for 30 seconds unless invalidated. [Socket.IO](front/shared/useLiveState.ts) receives cache topics and refreshes active queries after reconnect. For example, a seat hold invalidates event details and buyer tickets. Saving a promotion invalidates finance. Notifications contain no records or identifiers.
 
@@ -42,10 +42,13 @@ The URL selects the page. Workspace pages live in `front/app/(workspace)`. The s
 
 | Group | URLs |
 |---|---|
+| Public landing | `/welcome`, `/` when signed out |
 | Authentication | `/login`, `/register` |
 | Organizer | `/`, `/events`, `/events/new`, `/venues`, `/venues/new`, `/venues/[id]/edit`, `/finance`, `/attendees`, `/check-in` |
 | Buyer onboarding | `/onboarding/organizer` |
 | Box office | `/discover`, `/discover/[id]`, `/tickets` |
+
+The static `/welcome` page renders without the workspace provider. The same public content is prerendered at `/` until the browser resolves the session. Members then see Overview and other authenticated buyers go to Discover. The session observer checks for a cached 401 when navigating from the public home page to a protected route.
 
 Next.js prerenders workspace shells and renders the two ID routes and both authentication pages on demand. The browser loads private data after hydration. NestJS enforces authorization on every protected request. The organizer layout sends nonmembers to discovery. Malformed IDs are rejected on the server. Unknown records return API 404 and display the route’s missing-page UI. The initial page response can still be HTTP 200. Overview, Events and Discover use `q` for search and `when` for upcoming or past events. Attendees uses `event` for the event title filter.
 
@@ -120,3 +123,7 @@ Tailwind CSS v4 runs through `@tailwindcss/turbopack` in [next.config.mjs](front
 The workspace uses the system color preference until the user picks a theme. The desktop sidebar collapses to icons. At 760px, bottom navigation keeps frequent tasks visible and groups the remaining organizer links under More.
 
 Overview and Events show comparable rows. Discover uses cover art or generated SVG prints. The Konva editor and seat picker share a 600 by 400 coordinate space with a 20-pixel margin. `useSeatMap` adjusts the display scale without changing saved coordinates. The alternative list uses the same selected labels and availability as the map. Dates use Nepal time.
+
+[Landing.tsx](front/features/landing/Landing.tsx) uses Tailwind for navigation, typography, actions, illustrations, feature sections, FAQ and footer. The shared theme defines the editorial font and the night, cream and peach colors. [Hero.tsx](front/features/landing/Hero.tsx) uses utilities for sizing and responsive placement. [hero.module.css](front/features/landing/hero.module.css) isolates the gradient, grain, layer artwork, parallax and reduced-motion rules.
+
+The landing hero combines six independently translated layers. The artwork lives in `front/public/landing`. A single animation frame callback updates CSS variables for mouse and scroll movement. Touch scrolling stays native and reduced-motion mode disables the transforms.

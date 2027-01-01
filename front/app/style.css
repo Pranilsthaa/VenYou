@@ -5,6 +5,10 @@
 
 @theme {
   --font-sans: "Inter Variable", sans-serif;
+  --font-editorial: Georgia, "Times New Roman", serif;
+  --color-night: #110e25;
+  --color-cream: #fff9ed;
+  --color-peach: #ffceaa;
   --color-canvas: #f8f9fb;
   --color-surface: #fff;
   --color-line: #e3e5eb;

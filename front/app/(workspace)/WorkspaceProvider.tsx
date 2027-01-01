@@ -5,6 +5,8 @@ import {
   QueryClient,
   QueryClientProvider,
 } from "@tanstack/react-query";
+import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { useSession } from "@/features/auth/useSession";
 import { ApiError } from "@/shared/api/errors";
@@ -13,6 +15,8 @@ import { QueryStatus } from "@/shared/queries";
 import { useLiveState } from "@/shared/useLiveState";
 import { clearDraft } from "@/features/organization/draft";
 import { Shell } from "./Shell";
+
+const Landing = dynamic(() => import("@/features/landing/Landing"));
 
 function login() {
   const next = window.location.pathname + window.location.search;
@@ -24,7 +28,13 @@ function createClient() {
     if (error instanceof ApiError && error.status === 401) login();
   }
   return new QueryClient({
-    queryCache: new QueryCache({ onError: handleError }),
+    queryCache: new QueryCache({
+      onError(error, query) {
+        // The workspace handles session errors on navigation as well as on fetch.
+        if (query.queryKey[0] === "session") return;
+        handleError(error);
+      },
+    }),
     mutationCache: new MutationCache({ onError: handleError }),
     defaultOptions: {
       queries: {
@@ -48,6 +58,20 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
 function Workspace({ children }: { children: ReactNode }) {
   const session = useSession();
+  const pathname = usePathname();
+  const publicHome = pathname === "/" && !session.data;
+  const signedOut =
+    session.error instanceof ApiError && session.error.status === 401;
+  useEffect(() => {
+    if (signedOut && !publicHome) login();
+  }, [signedOut, publicHome]);
+  if (publicHome) return <Landing />;
+  if (signedOut)
+    return (
+      <main>
+        <p role="status">Opening sign in…</p>
+      </main>
+    );
   if (!session.data)
     return (
       <main>

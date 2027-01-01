@@ -1,0 +1,71 @@
+.hero {
+  background: linear-gradient(
+    180deg,
+    #161036 0%,
+    #35236b 24%,
+    #7343a5 42%,
+    #d674ac 54%,
+    #ff9976 62%,
+    #ffbf77 73%
+  );
+}
+.scene::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: url(/landing/grain.svg);
+  opacity: 0.21;
+  mix-blend-mode: soft-light;
+}
+.scene > div {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  transform: translate3d(
+    calc(var(--mx, 0px) * var(--depth)),
+    calc(var(--my, 0px) * var(--depth) + var(--travel, 0px) * var(--speed)),
+    0
+  );
+}
+/* Pointer and scroll multipliers for each plane, from farthest to nearest. */
+.sky {
+  --depth: 0.2;
+  --speed: 0.45;
+  background-image: url(/landing/sky.svg);
+}
+.sun {
+  --depth: 0.34;
+  --speed: 0.33;
+  background: linear-gradient(#fff7cc, #ffb562);
+  box-shadow:
+    0 0 90px 20px #ffa373aa,
+    0 0 0 24px #fffac413,
+    0 0 0 56px #fffac40b;
+}
+.peaks {
+  --depth: 0.55;
+  --speed: 0.24;
+  background-image: url(/landing/peaks.svg);
+}
+.valley {
+  --depth: 0.85;
+  --speed: 0.15;
+  background-image: url(/landing/valley.svg);
+}
+.stage {
+  --depth: 1.08;
+  --speed: 0.07;
+  background-image: url(/landing/stage.svg);
+}
+.audience {
+  --depth: 1.65;
+  --speed: 0;
+  background-image: url(/landing/audience.svg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene > div {
+    transform: none;
+  }
+}

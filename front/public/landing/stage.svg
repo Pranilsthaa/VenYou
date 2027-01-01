@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 460">
+  <defs>
+    <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#ffadd2" stop-opacity="0"/><stop offset=".64" stop-color="#ffd1d1" stop-opacity=".32"/><stop offset="1" stop-color="#fff0a1" stop-opacity=".93"/></linearGradient>
+    <linearGradient id="screen" x2="0" y2="1"><stop stop-color="#361579"/><stop offset=".52" stop-color="#d45293"/><stop offset="1" stop-color="#ffb461"/></linearGradient>
+    <radialGradient id="light"><stop stop-color="#ffef95"/><stop offset=".14" stop-color="#ff9972" stop-opacity=".9"/><stop offset="1" stop-color="#f34798" stop-opacity="0"/></radialGradient>
+    <pattern id="truss" width="20" height="10" patternUnits="userSpaceOnUse"><path stroke="#110b2b" stroke-width="2" fill="none" d="M0 0L10 10L20 0M0 1H20M0 9H20"/></pattern>
+    <pattern id="lights" width="15" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.5" fill="#ffdb98"/></pattern>
+    <g id="wing">
+      <path d="M359 362L21 187L20 224ZM380 360L190 111L237 123ZM415 292L172 23L125 30ZM448 265L367 12L408 17ZM473 264L614 40L669 37ZM357 357L206 19L139 28Z" fill="url(#beam)"/>
+      <path d="M298 365L160 127L124 136ZM381 358L721 141L696 126ZM322 361L394 175L367 173Z" fill="url(#beam)"/>
+      <path d="M292 367V287H304V367ZM380 367V248H392V367Z" fill="url(#truss)"/>
+      <path d="M296 291H308M293 287L246 361M301 287L336 359M386 250L345 358" stroke="#100f25" stroke-width="2"/>
+      <path fill="#170f35" d="M287 285H310V294H287ZM272 363V302H290V363ZM309 346V300H369V367H277ZM367 285H379V327H367Z"/>
+      <path fill="url(#screen)" d="M313 305H361V350H313Z"/>
+      <path opacity=".7" fill="#fdd79e" d="M313 316L361 344V326L313 310ZM313 334L361 315V310L313 324Z"/>
+      <path d="M271 292H366V301H271Z" fill="url(#truss)"/>
+      <circle cx="298" cy="285" r="24" fill="url(#light)"/><circle cx="298" cy="285" r="3.5" fill="#fff6be"/>
+      <circle cx="380" cy="250" r="23" fill="url(#light)"/><circle cx="380" cy="250" r="3.2" fill="#fff6be"/>
+    </g>
+  </defs>
+  <ellipse cx="500" cy="351" rx="444" ry="157" fill="url(#light)" opacity=".85"/>
+  <use href="#wing"/><use href="#wing" transform="translate(1000) scale(-1 1)"/>
+  <path fill="url(#truss)" d="M372 251H628V263H372Z"/>
+  <path fill="#150e2f" d="M366 261L382 245H618L634 261H617V377H383V261Z"/>
+  <path fill="url(#screen)" d="M399 272H601V356H399Z"/>
+  <path d="M401 275L492 358H483ZM600 276L504 358H512ZM417 356L476 271H462ZM587 356L545 271H536Z" opacity=".7" fill="#ffbaa7"/>
+  <path d="M480 293H495L512 328H497ZM506 293H521L511 316L504 301Z" fill="#fff1cf"/>
+  <path d="M393 259H607V271H393Z" fill="url(#lights)"/>
+  <path d="M299 361H702V418H299ZM454 351H471V361H454ZM486 344H515V361H486ZM541 348H558V361H541Z" fill="#160f32"/>
+  <circle cx="500" cy="334" r="4" fill="#160f32"/><path stroke="#160f32" stroke-width="4" fill="#160f32" d="M497 347V340H503V347ZM500 341L490 335L485 324M502 342L514 336L517 326"/>
+  <g fill="url(#light)"><circle cx="397" cy="348" r="59"/><circle cx="602" cy="348" r="59"/><circle cx="456" cy="267" r="26"/><circle cx="543" cy="267" r="26"/></g>
+</svg>

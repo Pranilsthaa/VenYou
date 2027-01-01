@@ -176,3 +176,16 @@ Configured Drizzle Kit to use the application's PGlite data path. On Node 24, tw
 - Verified a clean frontend npm install, Node 24 lint, typecheck and production builds for both projects, all 13 PostgreSQL tests and four production Chromium journeys. Authentication checks used the local fixture.
 - Compared the dashboard, event list, discovery, finance, venue editor, seat selection, account screens and onboarding across desktop, tablet and mobile viewport sizes. Fixed the event row alignment at 320 pixels and updated the README screenshot.
 - Remaining checks include real touch devices, screen readers and physical ticket printing.
+
+## Public landing page
+
+- Added a prerendered landing page for signed-out visitors at `/` and a session-independent preview at `/welcome`. Preserved the organizer overview, buyer redirect and protected workflows.
+- Built a Himalayan concert scene with six depth layers, mouse and scroll parallax, and a static reduced-motion mode. Added booking and hosting links, a ticket example, a seating illustration and an accessible FAQ.
+- Verified the sign-in return paths for Discover and organizer setup, FAQ expansion, mouse and scroll transforms, and reduced motion in Chromium. Reviewed viewport widths from 320 to 1760 pixels. Saved desktop and mobile previews in `front/screens`.
+- Node 24 lint, typecheck and production builds passed for both projects, along with all 13 local PostgreSQL tests and four production browser journeys using demo and loopback authentication. Physical devices and hosted authentication remain unverified.
+
+## Landing page Tailwind migration
+
+- Replaced the 507-line landing stylesheet with Tailwind utilities and a 71-line hero effects module. Kept the six original SVG assets and animation behavior.
+- Compared full-page Chromium captures at 320, 390, 768 and 1440 pixels wide. Hero pixels and full-page dimensions matched the original at each size. Minor pixel differences were confined to the tilted seating illustration below the fold. Verified distinct mouse and scroll offsets and no transforms under reduced motion.
+- Both Node 24 projects passed lint, typecheck and production builds. All 13 PostgreSQL tests and four Chromium journeys passed with disposable data and local authentication fixtures. Physical devices and hosted sign-in remain unverified.

@@ -2,7 +2,11 @@
 
 A local event workspace and ticket office for Nepal. See [progress](progress.md), [architecture](architecture.md) and [remaining work](HANDOFF.md).
 
-![Organizer overview](front/screens/dashboard.png)
+![VenueOS landing page](front/screens/landing.webp)
+
+[Mobile preview](front/screens/landing-mobile.webp) · [Organizer overview](front/screens/dashboard.png)
+
+Open [the landing page](http://127.0.0.1:3000/welcome) to preview the interactive hero with only the frontend running. At `/`, signed-out visitors see the landing page, buyers go to Discover and organizers see Overview. The demo signs visitors in as organizers. Both booking and organizer setup require an account.
 
 ## Run locally
 
