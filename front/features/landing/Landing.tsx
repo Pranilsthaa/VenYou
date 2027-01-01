@@ -8,6 +8,7 @@ import {
   Ticket,
 } from "lucide-react";
 import Hero from "./Hero";
+import Showcase from "./show/Showcase";
 
 const reserved = new Set([4, 5, 9, 16, 17, 21, 22, 24, 28, 29, 34, 39, 43]);
 
@@ -112,35 +113,6 @@ function Introduction() {
   );
 }
 
-function TicketIllustration() {
-  const stub =
-    "flex flex-col justify-between gap-4.5 p-[7%] font-medium max-[961px]:p-[5%] max-desk:gap-3.5 max-desk:text-[12px]";
-  const caption =
-    "text-[clamp(26px,3.5vw,46px)] leading-[1.1] tracking-[-.065em]";
-  const notch = "absolute -left-3.5 size-6.5 rounded-full bg-night";
-  return (
-    <div
-      aria-hidden
-      className="relative flex rotate-5 rounded-2xl bg-cream text-night shadow-[-10px_12px_0_var(--color-brand)] max-desk:my-3 max-desk:w-[min(94%,430px)] max-desk:justify-self-center"
-    >
-      <div className={`${stub} flex-1`}>
-        <Brand className="w-24 max-desk:w-19" />
-        <strong className={caption}>Afterglow</strong>
-        Echo Grounds · Kathmandu
-      </div>
-      <div
-        className={`${stub} relative border-l-2 border-dashed border-night/35 text-center`}
-      >
-        <i className={`${notch} -top-3.25`} />
-        <span className="font-bold">Seat</span>
-        <strong className={caption}>A7</strong>
-        <i className="h-6.25 min-w-15 bg-[repeating-linear-gradient(to_right,currentColor_0_2px,transparent_2px_5px,currentColor_5px_9px,transparent_9px_11px,currentColor_11px_12px,transparent_12px_14px)] max-[375px]:min-w-9.5" />
-        <i className={`${notch} -bottom-3.25`} />
-      </div>
-    </div>
-  );
-}
-
 function SeatingIllustration() {
   return (
     <div
@@ -178,22 +150,23 @@ export default function Landing() {
         </a>
       </Hero>
       <div className="mx-auto w-[86%] desk:w-[min(88%,1120px)]">
-        <section id="how" className={feature}>
-          <div>
-            <h2 className={title}>From seat to show.</h2>
-            <p className={copy}>
-              Pick a spot on the venue map or choose general admission. We’ll
-              hold your seats for 10 minutes while you check out.
-            </p>
-            <p className={copy}>
-              Each ticket has its own QR code. Show it on your phone or bring a
-              printed pass.
-            </p>
-            <Link href="/tickets" className={featureLink}>
+        <section id="how" className="scroll-mt-4 py-[clamp(36px,6svh,76px)]">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 className={title}>
+              From gate to{" "}
+              <em className="font-editorial font-normal text-peach">stage.</em>
+            </h2>
+            <Link
+              href="/tickets"
+              className="inline-flex items-center gap-2 text-base text-brand hover:text-peach"
+            >
               Open my tickets <ArrowUpRight size={18} aria-hidden />
             </Link>
           </div>
-          <TicketIllustration />
+          <p className="mt-3 text-base leading-relaxed text-cream/80">
+            Book a seat, then show your QR code at the door.
+          </p>
+          <Showcase />
         </section>
         <section id="organizers" className={feature}>
           <div>

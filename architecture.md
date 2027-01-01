@@ -133,3 +133,9 @@ Overview and Events show comparable rows. Discover uses cover art or generated S
 Sign-in and registration share a full-width dark theme scoped to the auth layout. Tailwind gradients and masks blend the concert stage in `front/public/live-show.svg` and the landing page’s audience layer into the form background. At widths up to 900 pixels the artwork moves above the form. Both routes use the same field component, accessible validation messages and password visibility controls.
 
 The landing hero combines six independently translated layers. The artwork lives in `front/public/landing`. A single animation frame callback updates CSS variables for mouse and scroll movement. Touch scrolling stays native and reduced-motion mode disables the transforms.
+
+## Interactive concert preview
+
+[Showcase](front/features/landing/show/Showcase.tsx) owns the gate, scan and stage states. It loads [Venue](front/features/landing/show/Venue.tsx) only when the preview enters the viewport and WebGL 2 is available. One React Three Fiber canvas renders the entrance and stage. Drei loads the local GLBs and provides lights' guide wires, rounded scanner parts and particles. Maath smooths the camera movement. The fictional QR payload never reaches the booking or admission API.
+
+[People](front/features/landing/show/People.tsx) clones each skeleton so the performers and audience can move independently. The singer also uses a mouth morph. Confetti shares one instanced mesh. Pausing or leaving the viewport switches the renderer to on-demand updates. Reduced motion starts paused. Static WebP views cover loading, unsupported browsers and rendering failures. See [model sources and license](front/public/show/credits.txt).

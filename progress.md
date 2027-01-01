@@ -208,3 +208,10 @@ Configured Drizzle Kit to use the application's PGlite data path. On Node 24, tw
 - Applied Night, Dusk Purple, Brand Orange, Peach and Cream to the shared Tailwind theme, landing page, workspace, authentication screens, logos, event posters and seating controls. Updated all five README previews.
 - Checked Night text on Brand Orange (7.52:1) and Cream text on Dusk Purple (8.14:1). Small links on light surfaces use a darker orange for contrast.
 - Verified both workspace themes and responsive views down to 320 pixels. Node 24 lint, typecheck and production builds passed for both projects, along with 13 backend tests and four Chromium journeys on disposable PostgreSQL with local auth fixtures.
+
+## Interactive concert preview
+
+- Replaced the static ticket illustration with a connected entrance and stage at `/welcome#how`. Added a simulated scan, camera movement, a singer with an animated mouth, dancers, audience, three lighting looks, confetti and replay.
+- Verified desktop and phone-width Chromium views, clicking the 3D pass, scanning by button, changing the lighting, cheering, returning to the entrance, reduced motion and still-image navigation with WebGL disabled. Confirmed the GLB files load after the preview enters view.
+- A clean frontend npm install passed. Both Node 24 projects passed lint, typecheck and production builds. All 13 backend tests and four existing production browser journeys passed with disposable local data and loopback authentication.
+- The preview is silent. Real-device frame rates and touch interaction remain unverified. React Three Fiber logs a Three.js clock deprecation warning in the current combination.

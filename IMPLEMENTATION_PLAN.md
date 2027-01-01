@@ -84,3 +84,7 @@ Applied the supplied identity, refreshed the previews and retained existing data
 ## VenYou palette
 
 Applied the five-color theme and regenerated desktop and mobile previews. Both builds and all local tests passed. See [palette verification](progress.md#venyou-palette) for color choices and coverage. Physical-device and screen reader checks remain open.
+
+## Three.js concert preview
+
+Connected a demo ticket scanner to the stage in one lazy-loaded Three.js scene. Verified the main interactions, pause and still previews in Chromium. See [verification scope](progress.md#interactive-concert-preview). Check frame rate and touch behavior on physical phones before release.

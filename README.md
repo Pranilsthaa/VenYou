@@ -10,6 +10,14 @@ A local event workspace and ticket office for Nepal. See [progress](progress.md)
 
 Open [the landing page](http://127.0.0.1:3000/welcome) to preview the interactive hero with only the frontend running. At `/`, signed-out visitors see the landing page, buyers go to Discover and organizers see Overview. The demo signs visitors in as organizers. Both booking and organizer setup require an account.
 
+## From gate to stage
+
+Open [the interactive concert](http://127.0.0.1:3000/welcome#how) with the frontend running. Click the sample ticket, the scanner or **Scan demo ticket**. The camera travels through the entrance to the stage. Choose **Lights** to cycle through three lighting presets, **Cheer** to launch confetti, or **Entrance** to go back. The preview is silent and uses no account, camera or real admission data.
+
+The pause control stops movement. Reduced-motion users start paused and can switch scenes immediately. Without WebGL 2, visitors can switch between still previews.
+
+[Entrance](front/screens/entrance.webp) · [Concert](front/screens/concert.webp) · [Mobile stage](front/screens/concert-mobile.webp) · [Model credits](front/public/show/credits.txt)
+
 ## Run locally
 
 Use Node 24 and PostgreSQL. NestJS and Drizzle read `backend/.env` automatically. Shell variables take precedence. Keep `DATABASE_URL` exclusively in the backend.

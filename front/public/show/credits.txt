@@ -1,0 +1,14 @@
+Kenney — CC0 1.0 (see CC0.txt)
+
+Models from https://github.com/mintdotgg/free-low-poly-models/tree/b16f83236eb16bb46475df258e17aa12dff96bef/glb
+The character files retain their rig and textures. Unused animation clips and buffers were removed with glTF Transform.
+
+Mini Characters (https://opengameart.org/content/mini-characters)
+  blonde-woman.glb, man-with-a-beard.glb, woman-with-purple-hair.glb
+Mini Skate (https://opengameart.org/content/mini-skate)
+  skater-girl.glb, skater-boy.glb
+Mini Arcade (https://opengameart.org/content/mini-arcade)
+  boy-with-a-cap.glb
+Furniture Kit (https://opengameart.org/content/furniture-kit)
+  speaker.glb
+The singer (woman-with-purple-hair) also has a VenYou mouth morph for singing.
