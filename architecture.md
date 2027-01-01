@@ -116,15 +116,19 @@ The workspace provider handles authentication and safe sign-in redirects. The on
 
 ## Design
 
+[Brand](front/shared/Brand.tsx) renders the VenYou wordmark with the orange Y pin. Use the default Night and Brand Orange variant on light surfaces and `inverse` on dark ones. The [app icon](front/app/icon.svg) uses the inverted pin for small sizes. The concert screens embed that mark directly in their SVG artwork.
+
 Tailwind CSS v4 runs through `@tailwindcss/turbopack` in [next.config.mjs](front/next.config.mjs). [style.css](front/app/style.css) imports Tailwind, scans `app`, `features` and `shared`, and defines the theme, base controls and print rules. Inter Variable is served locally. Use semantic utilities such as `bg-surface`, `text-ink`, `text-muted` and `border-line` so changes work in both themes.
 
 [Shared UI](front/shared/ui.tsx) provides buttons, page headings, empty states and metric groups. Navigation links use the same button styles when appropriate. Keep complete utility names in source so Tailwind can discover them. The seat map retains dedicated CSS for positioning. Dynamic coordinates and zoom use inline styles.
+
+Night (`#1B1530`) and Cream (`#FFF7EC`) provide dark and light surfaces and contrasting text. Dusk Purple (`#5B3A8C`) anchors secondary surfaces and metric panels. Brand Orange (`#FF8A50`) highlights actions, active navigation and links on dark surfaces. Primary buttons use Night text. Links on Cream use a darker orange mixed with Night for readability. Peach (`#FFC9A3`) highlights italic headlines, icons and hover states. Keep validation and success feedback distinct from brand actions.
 
 The workspace uses the system color preference until the user picks a theme. The desktop sidebar collapses to icons. At 760px, bottom navigation keeps frequent tasks visible and groups the remaining organizer links under More.
 
 Overview and Events show comparable rows. Discover uses cover art or generated SVG prints. The Konva editor and seat picker share a 600 by 400 coordinate space with a 20-pixel margin. `useSeatMap` adjusts the display scale without changing saved coordinates. The alternative list uses the same selected labels and availability as the map. Dates use Nepal time.
 
-[Landing.tsx](front/features/landing/Landing.tsx) uses Tailwind for navigation, typography, actions, illustrations, feature sections, FAQ and footer. The shared theme defines the editorial font and the night, cream and peach colors. [Hero.tsx](front/features/landing/Hero.tsx) uses utilities for sizing and responsive placement. [hero.module.css](front/features/landing/hero.module.css) isolates the gradient, grain, layer artwork, parallax and reduced-motion rules.
+[Landing.tsx](front/features/landing/Landing.tsx) uses Tailwind for navigation, typography, actions, illustrations, feature sections, FAQ and footer. The shared theme defines the editorial font and the five brand colors. [Hero.tsx](front/features/landing/Hero.tsx) uses utilities for sizing and responsive placement. [hero.module.css](front/features/landing/hero.module.css) isolates the gradient, grain, layer artwork, parallax and reduced-motion rules.
 
 Sign-in and registration share a full-width dark theme scoped to the auth layout. Tailwind gradients and masks blend the concert stage in `front/public/live-show.svg` and the landing page’s audience layer into the form background. At widths up to 900 pixels the artwork moves above the form. Both routes use the same field component, accessible validation messages and password visibility controls.
 

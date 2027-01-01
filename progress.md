@@ -1,4 +1,4 @@
-# VenueOS progress
+# VenYou progress
 
 Local demo verified on Node 24. Checked items describe the tested local scope. Open items include partial implementations. See HANDOFF.md for the next steps.
 
@@ -196,3 +196,15 @@ Configured Drizzle Kit to use the application's PGlite data path. On Node 24, tw
 - Added field-specific feedback, first-error focus, visible password requirements and pending indicators. Checked empty submissions, password mismatch, visibility toggling, callback failure and return URLs in Chromium.
 - Reviewed desktop, tablet and phone views down to 320 pixels. Both Node 24 projects passed lint, typecheck and production builds. All 13 backend tests and four Chromium journeys passed on disposable PostgreSQL with the local auth fixture and demo API.
 - Hosted email delivery, password manager autofill and physical-device checks remain open.
+
+## VenYou branding
+
+- Applied the supplied wordmark, Y pin, tagline and navy/orange palette across the public pages, account screens, navigation, stage artwork and app icon. Updated metadata, documentation, screenshots, package names and the CI display name.
+- Kept existing database names, session cookies and browser storage keys so saved themes and in-progress organization drafts remain accessible.
+- Verified light and dark workspace screens, mobile layouts down to 320 pixels, browser titles and the served icon. Both Node 24 projects passed lint, typecheck and production builds. All 13 PostgreSQL tests and four Chromium journeys passed with local fixtures.
+
+## VenYou palette
+
+- Applied Night, Dusk Purple, Brand Orange, Peach and Cream to the shared Tailwind theme, landing page, workspace, authentication screens, logos, event posters and seating controls. Updated all five README previews.
+- Checked Night text on Brand Orange (7.52:1) and Cream text on Dusk Purple (8.14:1). Small links on light surfaces use a darker orange for contrast.
+- Verified both workspace themes and responsive views down to 320 pixels. Node 24 lint, typecheck and production builds passed for both projects, along with 13 backend tests and four Chromium journeys on disposable PostgreSQL with local auth fixtures.

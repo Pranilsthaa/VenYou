@@ -1,8 +1,10 @@
-# VenueOS
+# VenYou
+
+**Every venue starts with You.**
 
 A local event workspace and ticket office for Nepal. See [progress](progress.md), [architecture](architecture.md) and [remaining work](HANDOFF.md).
 
-![VenueOS landing page](front/screens/landing.webp)
+![VenYou landing page](front/screens/landing.webp)
 
 [Mobile preview](front/screens/landing-mobile.webp) · [Organizer overview](front/screens/dashboard.png) · [Sign-in preview](front/screens/sign-in.webp) · [Mobile registration](front/screens/register-mobile.webp)
 

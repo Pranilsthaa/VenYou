@@ -24,7 +24,10 @@
   <path fill="#150e2f" d="M366 261L382 245H618L634 261H617V377H383V261Z"/>
   <path fill="url(#screen)" d="M399 272H601V356H399Z"/>
   <path d="M401 275L492 358H483ZM600 276L504 358H512ZM417 356L476 271H462ZM587 356L545 271H536Z" opacity=".7" fill="#ffbaa7"/>
-  <path d="M480 293H495L512 328H497ZM506 293H521L511 316L504 301Z" fill="#fff1cf"/>
+  <g transform="translate(486.56 292) scale(.16)">
+    <path fill="#1b1530" d="M84 0A84 84 0 0 0 0 84C0 139 80 220 84 220S168 139 168 84A84 84 0 0 0 84 0Z"/>
+    <path d="M45.5 48 84 93.5 122.5 48M84 93.5V144.5" fill="none" stroke="#ff8a50" stroke-width="21.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
   <path d="M393 259H607V271H393Z" fill="url(#lights)"/>
   <path d="M299 361H702V418H299ZM454 351H471V361H454ZM486 344H515V361H486ZM541 348H558V361H541Z" fill="#160f32"/>
   <circle cx="500" cy="334" r="4" fill="#160f32"/><path stroke="#160f32" stroke-width="4" fill="#160f32" d="M497 347V340H503V347ZM500 341L490 335L485 324M502 342L514 336L517 326"/>

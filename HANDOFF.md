@@ -1,4 +1,4 @@
-# VenueOS handoff
+# VenYou handoff
 
 The local journey in README.md works. Keep the demo private. Follow progress.md for partial phases. The original brief is broader than this implementation.
 

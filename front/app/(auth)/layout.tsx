@@ -1,9 +1,10 @@
+import { Brand } from "@/shared/Brand";
 import Image from "next/image";
 import Link from "next/link";
 import type { Viewport } from "next";
 
 export const viewport: Viewport = {
-  themeColor: "#100a25",
+  themeColor: "#1b1530",
   colorScheme: "dark",
 };
 
@@ -13,8 +14,8 @@ function ConcertScene() {
       aria-hidden
       className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
     >
-      <div className="absolute inset-0 bg-radial-[ellipse_at_20%_36%] from-[#5030a2] via-[#271755] via-43% to-transparent to-77% max-[901px]:bg-radial-[ellipse_at_40%_8%]" />
-      <div className="absolute inset-0 bg-radial-[ellipse_at_96%_110%] from-[#213978]/55 to-transparent to-50%" />
+      <div className="absolute inset-0 bg-radial-[ellipse_at_20%_36%] from-dusk via-dusk/35 via-43% to-transparent to-74% max-[901px]:bg-radial-[ellipse_at_40%_8%] max-[901px]:to-55%" />
+      <div className="absolute inset-0 bg-radial-[ellipse_at_96%_110%] from-dusk/45 to-transparent to-50%" />
       <div className="absolute -top-[14vw] left-0 aspect-1000/740 w-[132%] min-[901px]:top-[43%] min-[901px]:w-[min(71vw,124svh)] min-[901px]:-translate-y-1/2 min-[901px]:[mask-image:linear-gradient(to_right,black_44%,transparent_81%)]">
         <div className="absolute inset-0 [mask-image:linear-gradient(black_57%,transparent_82%)] min-[901px]:[mask-image:linear-gradient(transparent,black_18%,black_75%,transparent)]">
           <Image
@@ -29,7 +30,7 @@ function ConcertScene() {
           <div className="absolute top-[37%] -left-[35%] aspect-1600/375 w-[146%] bg-[url('/landing/audience.svg')] bg-cover bg-no-repeat" />
         </div>
       </div>
-      <div className="absolute inset-0 bg-linear-to-b from-[#100a25]/70 to-transparent to-20% max-[901px]:from-[#100a25]/95 max-[901px]:to-[115px]" />
+      <div className="absolute inset-0 bg-linear-to-b from-night/70 to-transparent to-20% max-[901px]:from-night/95 max-[901px]:to-[115px]" />
       <div className="absolute inset-0 bg-[url('/landing/grain.svg')] opacity-15 mix-blend-soft-light" />
     </div>
   );
@@ -41,28 +42,21 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
       <ConcertScene />
       <Link
         href="/welcome"
-        aria-label="VenueOS home"
-        className="absolute top-6 left-6 inline-flex items-center gap-2.5 rounded-md text-xl font-bold tracking-[-.05em] text-white min-[901px]:top-[5.5svh] min-[901px]:left-[5.5vw] min-[901px]:text-2xl"
+        aria-label="VenYou home"
+        className="absolute top-6 left-6 rounded-md min-[901px]:top-[5.5svh] min-[901px]:left-[5.5vw]"
       >
-        <Image
-          src="/icon.svg"
-          width={38}
-          height={38}
-          alt=""
-          unoptimized
-          className="max-[901px]:size-8"
-        />
-        <span translate="no">VenueOS</span>
+        <Brand inverse className="w-32 min-[901px]:w-40" />
       </Link>
       <div
         aria-hidden
         className="hidden self-end pb-[9svh] pl-[6vw] min-[901px]:block"
       >
-        <p className="text-[clamp(56px,min(6.5vw,10svh),120px)] leading-[.99] font-[650] tracking-[-.072em] text-white">
-          Find your
+        <p className="text-[clamp(44px,min(5.25vw,8svh),110px)] leading-[1.04] font-[650] tracking-[-.065em] text-cream">
+          Every venue
           <br />
-          <em className="bg-linear-to-r from-[#d1abff] to-[#78e3ff] bg-clip-text pr-3 font-editorial text-[1.12em] font-normal tracking-[-.065em] text-transparent">
-            crowd.
+          starts with{" "}
+          <em className="font-editorial text-[1.08em] font-normal text-peach">
+            You.
           </em>
         </p>
       </div>

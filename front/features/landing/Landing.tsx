@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { Brand } from "@/shared/Brand";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -31,28 +31,16 @@ const questions = [
 ];
 
 const inlineLink = "inline-flex items-center justify-center gap-2";
-const navLink = `${inlineLink} text-inherit hover:text-[#ffc79e]`;
+const navLink = `${inlineLink} text-cream hover:text-brand`;
 const heroAction = `${inlineLink} h-13.5 rounded-full px-6.25 text-[16px] font-[590] tracking-[-.02em] max-[761px]:h-12 max-[761px]:px-4.25 max-[761px]:text-[14px] max-[375px]:px-3.5 max-[375px]:[&_svg]:hidden`;
 const section =
-  "grid scroll-mt-5 gap-[10%] border-t border-[#ffffff26] py-[clamp(60px,8vw,122px)] first:border-0 max-[961px]:gap-[6%] max-[761px]:gap-9";
+  "grid scroll-mt-5 gap-[10%] border-t border-cream/15 py-[clamp(60px,8vw,122px)] first:border-0 max-[961px]:gap-[6%] max-[761px]:gap-9";
 const feature = `${section} items-center desk:grid-cols-2`;
 const title =
   "text-[clamp(36px,4.25vw,64px)] leading-[1.06] tracking-[-.065em]";
 const copy =
-  "mt-5.5 max-w-[48ch] text-[clamp(16px,1.25vw,19px)] leading-[1.65] text-[#c4bfd6]";
-const featureLink = `${inlineLink} mt-7 border-b border-current pb-1.25 text-[17px] text-peach hover:text-[#ffc79e]`;
-
-function Brand({ compact = false }: { compact?: boolean }) {
-  return (
-    <span
-      className={`inline-flex items-center gap-2.5 text-[22px] font-bold tracking-[-.05em] text-white ${compact ? "max-[551px]:text-[19px] max-[551px]:[&_img]:size-7" : ""}`}
-      translate="no"
-    >
-      <Image src="/icon.svg" width={35} height={35} unoptimized alt="" />
-      VenueOS
-    </span>
-  );
-}
+  "mt-5.5 max-w-[48ch] text-[clamp(16px,1.25vw,19px)] leading-[1.65] text-cream/80";
+const featureLink = `${inlineLink} mt-7 border-b border-current pb-1.25 text-[17px] text-brand hover:text-peach`;
 
 function Navigation() {
   return (
@@ -60,8 +48,8 @@ function Navigation() {
       aria-label="Main"
       className="relative mx-auto flex h-19 w-[91%] items-center justify-between text-caption desk:h-23.5 desk:w-[min(89%,1420px)] desk:text-[15px]"
     >
-      <a href="#top" aria-label="VenueOS home" className={navLink}>
-        <Brand compact />
+      <a href="#top" aria-label="VenYou home" className={navLink}>
+        <Brand inverse className="w-35 max-[551px]:w-28 max-[375px]:w-25" />
       </a>
       <div className="hidden items-center gap-9 min-[901px]:flex">
         <a href="#how" className={navLink}>
@@ -80,7 +68,7 @@ function Navigation() {
         </Link>
         <Link
           href="/register"
-          className={`${navLink} rounded-full border border-[#ffffff65] px-4.5 py-2.5 hover:bg-[#ffffff12] max-desk:gap-1 max-desk:px-3 max-desk:py-2.25`}
+          className={`${inlineLink} rounded-full bg-brand px-4.5 py-2.5 text-night hover:bg-peach max-desk:gap-1 max-desk:px-3 max-desk:py-2.25`}
         >
           Get started{" "}
           <ArrowUpRight className="max-[375px]:hidden" size={16} aria-hidden />
@@ -102,20 +90,20 @@ function Introduction() {
           crowd.
         </em>
       </h1>
-      <p className="mx-auto mt-[min(2.5svh,28px)] text-[clamp(17px,1.5vw,22px)] leading-[1.45] tracking-[-.022em] text-[#fff9f5] max-[761px]:mt-4.25 max-[761px]:max-w-[32ch] max-[761px]:text-[17px] max-[551px]:max-w-[29ch]">
+      <p className="mx-auto mt-[min(2.5svh,28px)] text-[clamp(17px,1.5vw,22px)] leading-[1.45] tracking-[-.022em] text-cream max-[761px]:mt-4.25 max-[761px]:max-w-[32ch] max-[761px]:text-[17px] max-[551px]:max-w-[29ch]">
         Discover live events and book tickets across Nepal.
       </p>
       <div className="mt-6 flex items-center justify-center gap-2.5 desk:mt-[min(3.7svh,42px)] desk:gap-3.5">
         <Link
           href="/discover"
-          className={`${heroAction} gap-2.5 bg-cream text-[#19122f] hover:bg-[#ffdbb9]`}
+          className={`${heroAction} gap-2.5 bg-brand text-night hover:bg-peach`}
         >
           <Ticket aria-hidden size={19} />
           Explore events
         </Link>
         <Link
           href="/onboarding/organizer"
-          className={`${heroAction} border border-[#ffffff88] bg-[#26194c80] text-cream hover:bg-[#26194c]/60`}
+          className={`${heroAction} border border-cream/55 bg-dusk text-cream hover:bg-night`}
         >
           Host an event <ArrowRight size={17} aria-hidden />
         </Link>
@@ -133,15 +121,15 @@ function TicketIllustration() {
   return (
     <div
       aria-hidden
-      className="relative flex rotate-5 rounded-2xl bg-[#ffe2c0] text-[#241942] shadow-[-10px_12px_0_#8263e6] max-desk:my-3 max-desk:w-[min(94%,430px)] max-desk:justify-self-center"
+      className="relative flex rotate-5 rounded-2xl bg-cream text-night shadow-[-10px_12px_0_var(--color-brand)] max-desk:my-3 max-desk:w-[min(94%,430px)] max-desk:justify-self-center"
     >
       <div className={`${stub} flex-1`}>
-        <span className="font-bold">VenueOS</span>
+        <Brand className="w-24 max-desk:w-19" />
         <strong className={caption}>Afterglow</strong>
         Echo Grounds · Kathmandu
       </div>
       <div
-        className={`${stub} relative border-l-2 border-dashed border-[#32225055] text-center`}
+        className={`${stub} relative border-l-2 border-dashed border-night/35 text-center`}
       >
         <i className={`${notch} -top-3.25`} />
         <span className="font-bold">Seat</span>
@@ -159,13 +147,13 @@ function SeatingIllustration() {
       aria-hidden
       className="grid grid-cols-13 gap-[clamp(4px,.7vw,10px)] [transform:perspective(550px)_rotateX(21deg)_rotateZ(-7deg)] max-desk:mb-6.5 desk:col-start-1 desk:row-start-1"
     >
-      <span className="col-span-full mx-auto mb-5 w-[77%] border-t-2 border-[#b6a1ff] pt-3 text-center text-[12px] tracking-[.32em] uppercase">
+      <span className="col-span-full mx-auto mb-5 w-[77%] border-t-2 border-peach pt-3 text-center text-[12px] tracking-[.32em] uppercase">
         Stage
       </span>
       {Array.from({ length: 48 }, (_, i) => (
         <i
           key={i}
-          className={`aspect-square rounded-[26%] nth-[12n+8]:col-start-8 ${reserved.has(i) ? "bg-[#ffcea2] shadow-[0_4px_0_#d48277]" : "bg-[#7965c9] shadow-[0_4px_0_#493787]"}`}
+          className={`aspect-square rounded-[26%] nth-[12n+8]:col-start-8 ${reserved.has(i) ? "bg-peach shadow-[0_4px_0_var(--color-brand)]" : "bg-dusk shadow-[0_4px_0_var(--color-night)]"}`}
         />
       ))}
     </div>
@@ -176,7 +164,7 @@ export default function Landing() {
   return (
     <main
       id="top"
-      className="max-w-none bg-night p-0 text-cream [&_:focus-visible]:outline-offset-5 [&_:focus-visible]:outline-[#ffc594]"
+      className="max-w-none bg-night p-0 text-cream [&_:focus-visible]:outline-offset-5 [&_:focus-visible]:outline-peach"
     >
       <Hero>
         <Navigation />
@@ -230,7 +218,7 @@ export default function Landing() {
             {questions.map(([question, answer]) => (
               <details
                 key={question}
-                className="group border-b border-[#ffffff2b] py-5.5"
+                className="group border-b border-cream/15 py-5.5"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3.75 text-[17px] font-[550] hover:text-peach [&::-webkit-details-marker]:hidden">
                   {question}
@@ -245,9 +233,14 @@ export default function Landing() {
             ))}
           </div>
         </section>
-        <footer className="flex flex-wrap items-center justify-between gap-5 border-t border-white/15 py-9">
-          <Brand />
-          <div className="flex flex-wrap gap-6 text-sm [&_a]:text-inherit [&_a:hover]:text-[#ffc79e]">
+        <footer className="flex flex-wrap items-center justify-between gap-5 border-t border-cream/15 py-9">
+          <div className="grid gap-2">
+            <Brand inverse className="w-35" />
+            <p className="text-sm text-cream/75">
+              Every venue starts with You.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-6 text-sm [&_a]:text-brand [&_a:hover]:text-peach">
             <Link href="/discover">Discover</Link>
             <Link href="/tickets">My tickets</Link>
             <a href="#top">Back to top ↑</a>

@@ -106,7 +106,7 @@ export default function Designer({
             scaleY={zoom}
           >
             <Layer x={20} y={20}>
-              <Text text="S T A G E" x={270} fill="#86869a" />
+              <Text text="S T A G E" x={270} fill="#9879ac" />
               {grid.map((s, i) => {
                 const remove = () => change(grid.filter((a) => a !== s));
                 return (
@@ -140,14 +140,14 @@ export default function Designer({
                       );
                     }}
                   >
-                    <Circle radius={15} fill="#6554e8" />
+                    <Circle radius={15} fill="#ff8a50" />
                     <Text
                       x={-15}
                       y={-5}
                       width={30}
                       align="center"
                       text={s.label}
-                      fill="white"
+                      fill="#1b1530"
                       fontSize={10}
                     />
                   </Group>

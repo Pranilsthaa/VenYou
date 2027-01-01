@@ -1,12 +1,10 @@
 .hero {
   background: linear-gradient(
     180deg,
-    #161036 0%,
-    #35236b 24%,
-    #7343a5 42%,
-    #d674ac 54%,
-    #ff9976 62%,
-    #ffbf77 73%
+    var(--color-night) 0%,
+    var(--color-dusk) 42%,
+    var(--color-brand) 63%,
+    var(--color-peach) 73%
   );
 }
 .scene::after {
@@ -38,11 +36,11 @@
 .sun {
   --depth: 0.34;
   --speed: 0.33;
-  background: linear-gradient(#fff7cc, #ffb562);
+  background: linear-gradient(var(--color-cream), var(--color-brand));
   box-shadow:
-    0 0 90px 20px #ffa373aa,
-    0 0 0 24px #fffac413,
-    0 0 0 56px #fffac40b;
+    0 0 90px 20px color-mix(in srgb, var(--color-brand) 65%, transparent),
+    0 0 0 24px color-mix(in srgb, var(--color-cream) 8%, transparent),
+    0 0 0 56px color-mix(in srgb, var(--color-cream) 4%, transparent);
 }
 .peaks {
   --depth: 0.55;

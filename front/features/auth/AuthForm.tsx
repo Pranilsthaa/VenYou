@@ -30,9 +30,9 @@ const minPasswordLength = 8;
 const title =
   "text-[clamp(36px,3.4vw,54px)] leading-[1.08] font-[680] tracking-[-.055em]";
 const linkStyle =
-  "rounded-sm font-semibold text-accent underline-offset-4 hover:underline";
+  "rounded-sm font-semibold text-accent hover:text-peach underline-offset-4 hover:underline";
 const action =
-  "inline-flex min-h-13 w-full items-center justify-center gap-2.5 rounded-xl bg-linear-to-r from-[#793ee0] to-[#3263cd] px-4 text-[15px] font-semibold text-white shadow-[0_6px_25px_#09002130] hover:brightness-95";
+  "inline-flex min-h-13 w-full items-center justify-center gap-2.5 rounded-xl bg-action px-4 text-[15px] font-semibold text-night shadow-panel hover:bg-action-hover";
 
 function AuthField({
   name,
@@ -61,11 +61,11 @@ function AuthField({
         {label}
       </label>
       <div
-        className={`flex items-center rounded-xl border bg-surface/75 pr-1 pl-4 text-muted transition-colors motion-reduce:transition-none focus-within:ring-3 focus-within:ring-soft ${error ? "border-danger" : "border-line focus-within:border-accent"}`}
+        className={`flex items-center rounded-xl border bg-surface/45 pr-1 pl-4 text-muted transition-colors motion-reduce:transition-none focus-within:ring-3 focus-within:ring-soft ${error ? "border-danger" : "border-line focus-within:border-accent"}`}
       >
         <Icon size={18} aria-hidden />
         <input
-          className="h-12.5 flex-1 border-0 bg-transparent px-3 py-0 text-base! outline-none placeholder:text-[15px] placeholder:text-[#aaa2c8]"
+          className="h-12.5 flex-1 border-0 bg-transparent px-3 py-0 text-base! outline-none placeholder:text-[15px] placeholder:text-muted"
           id={name}
           name={name}
           type={password ? (visible ? "text" : "password") : "email"}
@@ -84,7 +84,7 @@ function AuthField({
         {password && (
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-lg hover:bg-soft hover:text-white"
+            className="grid size-11 place-items-center rounded-lg hover:bg-soft hover:text-cream"
             disabled={disabled}
             aria-label={
               (visible ? "Hide " : "Show ") +
@@ -290,7 +290,7 @@ export function AuthForm({
           )}
         </button>
       </form>
-      <p className="mt-5 border-t border-white/12 pt-5 text-center min-[901px]:mt-7 min-[901px]:pt-6">
+      <p className="mt-5 border-t border-cream/15 pt-5 text-center min-[901px]:mt-7 min-[901px]:pt-6">
         {creating ? "Already have an account?" : "Don’t have an account?"}{" "}
         <Link
           className={linkStyle}

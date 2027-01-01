@@ -1,4 +1,4 @@
-name: Verify VenueOS
+name: Verify VenYou
 on: [push, pull_request]
 permissions:
   contents: read

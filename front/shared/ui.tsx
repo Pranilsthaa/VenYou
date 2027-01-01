@@ -66,15 +66,19 @@ export function Metrics({
   items: { label: string; value: string | number; icon?: LucideIcon }[];
 }) {
   return (
-    <dl className="panel mb-6 grid grid-cols-2 min-[1001px]:mb-9 min-[1001px]:grid-cols-4 min-[1001px]:py-6">
+    <dl className="panel mb-6 grid grid-cols-2 border-dusk bg-dusk text-cream min-[1001px]:mb-9 min-[1001px]:grid-cols-4 min-[1001px]:py-6">
       {items.map(({ label, value, icon: Icon }) => (
         <div
           key={label}
-          className="border-line p-4 even:border-l max-[481px]:px-3 max-[481px]:py-3.5 max-[1001px]:nth-[n+3]:border-t min-[1001px]:border-l min-[1001px]:px-[clamp(16px,2vw,32px)] min-[1001px]:py-0 min-[1001px]:first:border-l-0"
+          className="border-cream/25 p-4 even:border-l max-[481px]:px-3 max-[481px]:py-3.5 max-[1001px]:nth-[n+3]:border-t min-[1001px]:border-l min-[1001px]:px-[clamp(16px,2vw,32px)] min-[1001px]:py-0 min-[1001px]:first:border-l-0"
         >
-          <dt className="flex items-center gap-2 text-caption font-medium text-muted max-[481px]:gap-1.5 max-[481px]:text-xs">
+          <dt className="flex items-center gap-2 text-caption font-medium text-cream max-[481px]:gap-1.5 max-[481px]:text-xs">
             {Icon && (
-              <Icon size={16} className="max-[366px]:hidden" aria-hidden />
+              <Icon
+                size={16}
+                className="text-peach max-[366px]:hidden"
+                aria-hidden
+              />
             )}
             {label}
           </dt>

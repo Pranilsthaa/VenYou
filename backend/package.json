@@ -1,5 +1,5 @@
 {
-  "name": "venueos-backend",
+  "name": "venyou-backend",
   "private": true,
   "scripts": {
     "dev": "nest start --watch",

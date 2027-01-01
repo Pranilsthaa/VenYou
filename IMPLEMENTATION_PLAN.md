@@ -76,3 +76,11 @@ Moved the landing layout and controls to Tailwind, leaving the parallax effects 
 ## Account form redesign
 
 Completed the shared Tailwind sign-in and registration layout, responsive concert artwork and field-level feedback. Verified both production builds and all existing suites. See [account form verification](progress.md#account-form-redesign) for the scope and remaining checks.
+
+## VenYou branding
+
+Applied the supplied identity, refreshed the previews and retained existing data identifiers. Both production builds and all local tests passed. See [verification scope](progress.md#venyou-branding). Hosted authentication and physical-device checks remain open.
+
+## VenYou palette
+
+Applied the five-color theme and regenerated desktop and mobile previews. Both builds and all local tests passed. See [palette verification](progress.md#venyou-palette) for color choices and coverage. Physical-device and screen reader checks remain open.

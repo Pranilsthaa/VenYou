@@ -181,7 +181,7 @@ function Setup({ id, email }: { id: string; email: string | null }) {
             aria-current={i === step ? "step" : undefined}
             data-done={i < step}
           >
-            <b className="grid size-7.5 shrink-0 place-items-center rounded-full border border-line bg-surface group-aria-[current=step]:border-action group-aria-[current=step]:bg-action group-aria-[current=step]:text-white group-data-[done=true]:border-transparent group-data-[done=true]:bg-soft max-[621px]:size-5.5">
+            <b className="grid size-7.5 shrink-0 place-items-center rounded-full border border-line bg-surface group-aria-[current=step]:border-action group-aria-[current=step]:bg-action group-aria-[current=step]:text-night group-data-[done=true]:border-transparent group-data-[done=true]:bg-soft max-[621px]:size-5.5">
               {i < step ? <Check size={16} /> : i + 1}
             </b>
             {name}

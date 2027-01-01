@@ -18,7 +18,7 @@ export function apiError(error: unknown) {
     return new ApiError(
       timedOut
         ? "Request timed out. Check the latest data before retrying."
-        : "Cannot reach VenueOS. Check your connection.",
+        : "Cannot reach VenYou. Check your connection.",
     );
   }
   if (status === 401) return new ApiError("Please sign in again.", status);

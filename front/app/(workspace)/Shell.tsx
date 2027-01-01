@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { Brand } from "@/shared/Brand";
 import { signOut } from "@/features/auth/api";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -42,9 +43,9 @@ const setup = {
 type Item =
   (typeof workspace)[number] | (typeof boxOffice)[number] | typeof setup;
 const mobileItem =
-  "flex flex-col items-center justify-center flex-1 min-h-13 gap-1 px-0 py-1.5 text-center text-[11px] max-[356px]:text-[10px] leading-tight font-medium text-muted data-[active=true]:text-accent data-[active=true]:font-semibold";
+  "flex flex-col items-center justify-center flex-1 min-h-13 gap-1 px-0 py-1.5 text-center text-[11px] max-[356px]:text-[10px] leading-tight font-medium text-muted data-[active=true]:bg-brand data-[active=true]:text-night rounded-lg data-[active=true]:font-semibold";
 const navItem =
-  "flex items-center gap-3 rounded-lg px-3 py-2.75 font-medium tracking-[-.012em] text-muted hover:text-ink hover:bg-canvas data-[active=true]:bg-soft data-[active=true]:text-accent data-[active=true]:font-semibold max-[1051px]:gap-2 max-[1051px]:text-caption";
+  "flex items-center gap-3 rounded-lg px-3 py-2.75 font-medium tracking-[-.012em] text-muted hover:text-ink hover:bg-canvas data-[active=true]:bg-brand data-[active=true]:text-night data-[active=true]:font-semibold max-[1051px]:gap-2 max-[1051px]:text-caption";
 const iconButton =
   "grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-canvas hover:text-ink max-desk:h-10.5";
 const groupTitle =
@@ -134,11 +135,13 @@ export function Shell({
       </a>
       <aside className="fixed inset-y-0 left-0 hidden w-(--side) flex-col overflow-auto border-r border-line bg-surface px-3.5 desk:flex max-[1051px]:px-2.5 print:hidden!">
         <div
-          className={`flex min-h-18 items-center gap-2.5 text-[22px] font-[710] tracking-[-.055em] ${small ? "justify-center" : "px-3"}`}
-          translate="no"
+          className={`flex min-h-18 items-center ${small ? "justify-center" : "px-3"}`}
         >
-          <img src="/icon.svg" width="32" height="32" alt="" />
-          {!small && <span>VenueOS</span>}
+          {small ? (
+            <img src="/icon.svg" width="32" height="32" alt="VenYou" />
+          ) : (
+            <Brand inverse={dark} className="w-34" />
+          )}
         </div>
         <nav
           className={`flex flex-col ${small ? "mt-4 gap-2" : "gap-0.75"}`}
@@ -202,7 +205,7 @@ export function Shell({
       </nav>
       {org && (
         <dialog
-          className="m-auto w-[min(360px,94%)] overscroll-contain rounded-2xl bg-surface text-ink backdrop:bg-[#10142666]"
+          className="m-auto w-[min(360px,94%)] overscroll-contain rounded-2xl bg-surface text-ink backdrop:bg-night/50"
           ref={menu}
           aria-labelledby="more-title"
           onClick={(e) => {
@@ -242,10 +245,10 @@ export function Shell({
             src="/icon.svg"
             width="27"
             height="27"
-            alt="VenueOS"
+            alt="VenYou"
           />
           <span className="truncate max-desk:max-w-[34vw] max-[501px]:hidden">
-            {org || "VenueOS"}
+            {org || "VenYou"}
           </span>
           <ChevronRight className="max-[501px]:hidden" size={14} aria-hidden />
           <span className="max-w-[60vw] truncate font-[540] text-ink min-[501px]:max-w-[44%] desk:shrink-0">

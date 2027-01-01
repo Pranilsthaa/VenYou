@@ -1,5 +1,5 @@
 {
-  "name": "venueos-front",
+  "name": "venyou-front",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack -H 127.0.0.1",

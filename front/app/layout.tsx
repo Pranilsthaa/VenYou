@@ -1,8 +1,10 @@
 import "@fontsource-variable/inter";
 import "./style.css";
 export const metadata = {
-  title: { default: "VenueOS · Event workspace", template: "%s · VenueOS" },
-  description: "Plan venues, book seats and check in guests.",
+  title: { default: "VenYou · Event workspace", template: "%s · VenYou" },
+  applicationName: "VenYou",
+  description:
+    "Every venue starts with You. Discover live events, book tickets and host shows across Nepal.",
 };
 export default function Layout({ children }: LayoutProps<"/">) {
   return (

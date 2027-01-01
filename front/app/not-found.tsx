@@ -4,7 +4,7 @@ export default function NotFound() {
     <section className="panel space-y-4 p-6">
       <h1>Page not found</h1>
       <Link className="btn" href="/">
-        Return to VenueOS
+        Return to VenYou
       </Link>
     </section>
   );

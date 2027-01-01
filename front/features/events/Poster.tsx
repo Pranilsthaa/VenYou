@@ -22,14 +22,14 @@ export function Poster({
       />
     );
   const colors = [
-    ["#201728", "#ff8d5b"],
-    ["#f04b31", "#ffe990"],
-    ["#292067", "#c9baff"],
-    ["#092e30", "#a2f6d9"],
-    ["#23387e", "#83ccff"],
-    ["#632942", "#ffb7ab"],
+    ["var(--color-night)", "var(--color-brand)"],
+    ["var(--color-brand)", "var(--color-night)"],
+    ["var(--color-dusk)", "var(--color-cream)"],
+    ["var(--color-peach)", "var(--color-dusk)"],
+    ["var(--color-night)", "var(--color-peach)"],
+    ["var(--color-dusk)", "var(--color-peach)"],
   ];
-  const [bg, ink] = colors[(show.id - 1) % 6];
+  const [bg, ink] = colors[(show.id - 1) % colors.length];
   return (
     <svg
       className={className}

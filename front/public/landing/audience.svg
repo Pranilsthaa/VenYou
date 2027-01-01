@@ -46,7 +46,7 @@
     <use href="#arm" transform="translate(1300 165) rotate(-15) scale(1.25)"/>
     <path d="M0 137Q800 176 1600 131V255H0Z"/>
   </g>
-  <g fill="#110e25">
+  <g fill="#1b1530">
     <use href="#group" transform="translate(0 178) scale(1.62)"/><use href="#group" transform="translate(420 195) scale(1.03)"/><use href="#group" transform="translate(710 204) scale(.83)"/><use href="#group" transform="translate(937 204) scale(-.86 .86)"/><use href="#group" transform="translate(928 199) scale(.94)"/><use href="#group" transform="translate(1190 186) scale(1.57)"/>
     <use href="#arm" transform="translate(157 147) rotate(12) scale(1.17)"/>
     <use href="#fist" transform="translate(227 172) rotate(-9) scale(1.28)"/>
