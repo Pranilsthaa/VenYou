@@ -72,3 +72,7 @@ Shipped the shared landing view at `/` for signed-out visitors and `/welcome` fo
 ## Landing page Tailwind migration
 
 Moved the landing layout and controls to Tailwind, leaving the parallax effects in a hero-specific module. Verified the production screens against four baseline captures and reran all existing suites. See [progress](progress.md#landing-page-tailwind-migration) for scope and remaining device checks.
+
+## Account form redesign
+
+Completed the shared Tailwind sign-in and registration layout, responsive concert artwork and field-level feedback. Verified both production builds and all existing suites. See [account form verification](progress.md#account-form-redesign) for the scope and remaining checks.

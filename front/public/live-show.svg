@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 740" fill="none">
+  <defs>
+    <radialGradient id="haze">
+      <stop stop-color="#ffb075"/>
+      <stop offset=".27" stop-color="#ec6597"/>
+      <stop offset=".5" stop-color="#aa4cce"/>
+      <stop offset=".76" stop-color="#5633a3" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#341f87" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="led" x2="0" y2="1">
+      <stop stop-color="#5632b8"/><stop offset=".46" stop-color="#df52be"/>
+      <stop offset=".79" stop-color="#ff9888"/><stop offset="1" stop-color="#ffcc85"/>
+    </linearGradient>
+    <linearGradient id="spot" x2="0" y2="1">
+      <stop stop-color="#8c8eff" stop-opacity="0"/><stop offset=".55" stop-color="#95dbff" stop-opacity=".23"/>
+      <stop offset=".91" stop-color="#7bfaff" stop-opacity=".75"/><stop offset="1" stop-color="#e1ffff"/>
+    </linearGradient>
+    <linearGradient id="rose" x2="0" y2="1">
+      <stop stop-color="#cb70ec" stop-opacity="0"/><stop offset=".6" stop-color="#ff97dd" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#ffefb9"/>
+    </linearGradient>
+    <radialGradient id="flare">
+      <stop stop-color="#ffffff"/><stop offset=".07" stop-color="#ffefab"/><stop offset=".22" stop-color="#ffac84" stop-opacity=".76"/>
+      <stop offset="1" stop-color="#ff578b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cold">
+      <stop stop-color="white"/><stop offset=".08" stop-color="#b6ffff"/>
+      <stop offset=".35" stop-color="#55d5ff" stop-opacity=".5"/><stop offset="1" stop-color="#536bff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="rig" width="22" height="14" patternUnits="userSpaceOnUse">
+      <path d="M-1 0L11 14L23 0M0 1H22M0 13H22" stroke="#130e2c" stroke-width="3"/>
+    </pattern>
+    <pattern id="windows" width="65" height="20" patternUnits="userSpaceOnUse">
+      <path d="M2 3h5m2 0h4m9 7h3m5 0h4m6-5h5m7 0h3M6 15h3m33 1h3m13-4h4" stroke="#ffad93" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="speaker" width="22" height="10" patternUnits="userSpaceOnUse">
+      <rect width="21" height="9" rx="1" fill="#110d29"/>
+      <path d="M3 2h13" stroke="#533365"/>
+    </pattern>
+    <pattern id="stripes" width="8" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0 1H8" stroke="#4b1b62" stroke-opacity=".24"/>
+    </pattern>
+    <pattern id="lamps" width="19" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="7" r="3.5" fill="#fff3c6"/>
+    </pattern>
+    <g id="light">
+      <circle r="51" fill="url(#cold)"/>
+      <ellipse rx="7" ry="4" fill="#fff"/>
+    </g>
+    <g id="bulb">
+      <circle r="45" fill="url(#flare)"/>
+      <circle r="4" fill="#fff7db"/>
+    </g>
+    <g id="side">
+      <!-- Suspended speaker stacks and the side screens. -->
+      <path fill="url(#rig)" d="M117 327H238V344H117Z"/>
+      <path d="M139 329L87 490M173 337L141 479M121 328V499H135V328Z" stroke="#151032" stroke-width="4"/>
+      <path d="M140 346H206V460H140Z" fill="#1b0f39"/>
+      <path d="M146 351H200V449H146Z" fill="url(#led)"/>
+      <path d="M146 375L200 417V430L146 397ZM146 433L200 370V389L146 445Z" fill="#ffe7b0" opacity=".7"/>
+      <path d="M146 351H200V449H146Z" fill="url(#stripes)"/>
+      <path d="M219 300H231V488H219Z" fill="url(#rig)"/>
+      <path stroke="#170f33" stroke-width="3" d="M219 293V483M232 293V483M222 299L178 483M241 302V317M259 300V317"/>
+      <path fill="url(#speaker)" d="M239 312H262V376L256 394L236 388L239 369Z"/>
+      <path d="M114 325H140V333H114ZM204 450H237V492H204Z" fill="#110e25"/>
+      <path d="M130 328L-85 190L-81 227ZM160 330L415 17L442 35ZM228 286L66 1L111-12ZM284 282L483-32L556-54Z" fill="url(#spot)"/>
+      <path d="M126 327L-59 4L-8 4ZM245 285L-32 106L-41 62ZM356 280L292-8L222 6Z" fill="url(#rose)"/>
+      <use href="#light" x="128" y="325"/>
+      <use href="#light" x="222" y="284"/>
+      <use href="#bulb" x="160" y="329"/>
+      <use href="#bulb" x="274" y="282"/>
+      <use href="#bulb" x="339" y="282"/>
+    </g>
+  </defs>
+  <ellipse cx="365" cy="392" rx="590" ry="395" fill="url(#haze)"/>
+  <!-- The last light on the mountains above the venue. -->
+  <path fill="#4a2e83" d="M0 221L51 271L91 228L103 238L137 209L163 223L183 215L240 275L285 254L333 287L388 234L411 250L429 238L474 275L500 259L514 268L558 218L580 234L633 170L649 194L663 196L696 238L706 235L766 285L824 217L858 253L940 226L1000 249V560H0Z"/>
+  <path fill="#9675dc" d="M0 221L51 271L30 262L11 248L18 269L0 262ZM50 272L91 228L103 238L137 209L163 223L183 215L240 275L184 231L166 236L138 219L127 237L138 228L97 272L112 242L93 248L88 240Z M342 289L388 234L411 250L429 238L473 275L430 252L413 261L385 244L376 262L387 257Z M485 280L558 218L580 234L633 170L649 194L663 196L697 239L659 218L649 200L641 214L634 186L615 218L621 199L589 240L604 233L561 281L572 247L558 231L540 246L546 241Z"/>
+  <path fill="#f6acbf" d="M103 238L137 209L127 226L157 222L136 217ZM604 204L633 170L649 194L664 197L680 218L657 201L650 202L632 183L620 201L623 191ZM372 253L388 234L399 246L388 242Z"/>
+  <path fill="#312065" d="M0 261L63 287L100 263L171 304L215 290L318 339L391 327L450 355L570 315L643 263L677 270L733 248L800 285L914 242L1000 314V555H0Z"/>
+  <path fill="#211447" d="M0 309L101 316L231 386L585 353L755 293L859 316L1000 310V568H0Z"/>
+  <path fill="url(#windows)" opacity=".78" d="M0 328L134 365L165 384L566 371L790 314V494H0Z"/>
+  <ellipse fill="url(#haze)" cx="382" cy="462" rx="538" ry="156"/>
+  <!-- The stage roof and LED wall sit on a single central axis. -->
+  <path d="M199 304L226 272H534L561 304Z" fill="#191036"/>
+  <path fill="url(#rig)" d="M211 278H549V302H211Z"/>
+  <path d="M219 299H541V490H219Z" fill="#15102e"/>
+  <path d="M245 311H515V463H245Z" fill="url(#led)"/>
+  <path d="M245 360L337 463H322L245 411ZM515 360L423 463H438L515 411ZM327 311L362 463H353L287 311ZM433 311L398 463H407L473 311Z" fill="#ffa0c7" opacity=".35"/>
+  <path d="M245 311H515V463H245Z" fill="url(#stripes)"/>
+  <path d="M243 301H518V313H243Z" fill="url(#lamps)"/>
+  <path d="M340 337H367L396 392H369ZM385 337H413L397 375L382 347Z" fill="#fff5df"/>
+  <use href="#side"/><use href="#side" transform="translate(760) scale(-1 1)"/>
+  <path d="M235 452L70 210L97 183ZM532 453L756 143L843 161ZM271 452L478 82L565 56ZM481 453L178 27L123 67Z" fill="url(#spot)" opacity=".63"/>
+  <path d="M124 420L5 283L0 362ZM638 420L900 263L924 306ZM243 449L190 296L157 312ZM517 449L566 299L625 312Z" fill="url(#rose)"/>
+  <path d="M0 469H1000V740H0ZM202 450H326V483H202ZM432 450H558V483H432ZM337 434H423V480H337Z" fill="#110e25"/>
+  <!-- DJ and console -->
+  <g fill="#110b25">
+    <path d="M373 421L368 420L353 412L344 397L341 396L339 388L341 387L343 391L345 384L347 385L347 393L359 406L374 414H386L401 405L412 388L414 381L416 380L417 387L421 386L419 394L415 396L406 412L390 424L389 438H372Z"/>
+    <circle cx="380" cy="408" r="8"/>
+    <path d="M333 432H427V438H333ZM349 428H365V434H349ZM393 429H415V432H393ZM376 426H385V434H376Z"/>
+  </g>
+  <use href="#bulb" x="240" y="449"/><use href="#bulb" x="520" y="449"/>
+  <use href="#bulb" x="301" y="306"/><use href="#bulb" x="459" y="306"/>
+  <use href="#light" x="125" y="420"/><use href="#light" x="638" y="420"/>
+  <use href="#bulb" x="270" y="454"/><use href="#bulb" x="490" y="454"/>
+  <g fill="#ffe5d2" opacity=".74">
+    <path d="M83 142l7 4-4 4ZM303 120l-4-7 5 1ZM111 261l-7-2 1 6ZM318 211l8-7-2 6ZM260 377l3-4 1 6ZM685 346l11-4-6 9ZM490 202l-3-6 6 1ZM652 139l6 3-5 2ZM370 149l7 6-8-1ZM62 399l4 7-5 1Z"/>
+    <path stroke="#ffb2b0" stroke-width="3" d="M50 312l-4-6m192-146l-8 5m307 71l6 2M394 246l-4-8M493 99l-5 3M89 359l-5 8M435 109l1-4m103 152l9-8m61 49l5 5M67 207l-10 2m73-80l4 10"/>
+    <path stroke="#86e1ff" stroke-width="3" d="M139 288l4-6m433-124l8 5m-378 72l8 2m26 89l-7 7M430 225l-3 6M380 84l-5 5M551 379l3-3"/>
+  </g>
+</svg>

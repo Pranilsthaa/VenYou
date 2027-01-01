@@ -30,19 +30,16 @@
 }
 
 @layer base {
-  @media (prefers-color-scheme: dark) {
-    .auth {
-      color-scheme: dark;
-      --color-surface: #141419;
-      --color-ink: #faf9ff;
-      --color-muted: #abaaba;
-      --color-line: #43434e;
-      --color-action: #b2a6ff;
-      --color-accent: var(--color-action);
-      --color-action-hover: #c3baff;
-      --color-soft: #342e52;
-      --color-danger: #ff93a3;
-    }
+  .auth {
+    color-scheme: dark;
+    --color-canvas: #100a25;
+    --color-surface: #281d49;
+    --color-ink: #faf9ff;
+    --color-muted: #c3bddb;
+    --color-line: #ffffff30;
+    --color-accent: #a5cdff;
+    --color-soft: #aca0ff26;
+    --color-danger: #ffabbf;
   }
   .dark {
     color-scheme: dark;

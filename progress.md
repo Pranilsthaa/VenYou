@@ -189,3 +189,10 @@ Configured Drizzle Kit to use the application's PGlite data path. On Node 24, tw
 - Replaced the 507-line landing stylesheet with Tailwind utilities and a 71-line hero effects module. Kept the six original SVG assets and animation behavior.
 - Compared full-page Chromium captures at 320, 390, 768 and 1440 pixels wide. Hero pixels and full-page dimensions matched the original at each size. Minor pixel differences were confined to the tilted seating illustration below the fold. Verified distinct mouse and scroll offsets and no transforms under reduced motion.
 - Both Node 24 projects passed lint, typecheck and production builds. All 13 PostgreSQL tests and four Chromium journeys passed with disposable data and local authentication fixtures. Physical devices and hosted sign-in remain unverified.
+
+## Account form redesign
+
+- Unified the illustration and fields at `/login` and `/register` with a continuous dark background, a live performance framed by Himalayan peaks, and responsive Tailwind layouts. The workspace theme is unchanged.
+- Added field-specific feedback, first-error focus, visible password requirements and pending indicators. Checked empty submissions, password mismatch, visibility toggling, callback failure and return URLs in Chromium.
+- Reviewed desktop, tablet and phone views down to 320 pixels. Both Node 24 projects passed lint, typecheck and production builds. All 13 backend tests and four Chromium journeys passed on disposable PostgreSQL with the local auth fixture and demo API.
+- Hosted email delivery, password manager autofill and physical-device checks remain open.
